@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HVAC Precios Florida</title>
-<meta name="claude:search" content="App para estimar precios de trabajos de HVAC en Florida: tipo de equipo, mano de obra, materiales y piezas, y resultados. Genera la misma consulta para Perplexity, ChatGPT, Gemini, Grok y Copilot y permite comparar los precios que da cada buscador de IA contra una referencia. Calculadora de presupuesto de aire acondicionado, bomba de calor, mini-split, VRF, rooftop, refrigeradores y freezers comerciales, walk-in cooler, walk-in freezer y máquinas de hielo.">
+<meta name="claude:search" content="App para estimar precios de trabajos de HVAC en Florida: tipo de equipo, mano de obra, materiales y piezas, y resultados. Genera la misma consulta para Perplexity, ChatGPT y Gemini y permite comparar los precios que da cada buscador de IA contra una referencia. Calculadora de presupuesto de aire acondicionado, bomba de calor, mini-split, VRF, rooftop, refrigeradores y freezers comerciales, walk-in cooler, walk-in freezer y máquinas de hielo.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b5d63">
 <link rel="icon" href="icon.svg">
@@ -41,7 +41,7 @@ header p{margin:8px 0 0;opacity:.9;max-width:62ch}
 <header>
   <div class="wrap">
     <h1>HVAC Precios Florida</h1>
-    <p>Arma el trabajo, calcula un rango de referencia y lanza la misma consulta en Perplexity, ChatGPT, Gemini, Grok y Copilot para comparar.</p>
+    <p>Arma el trabajo, calcula un rango de referencia y lanza la misma consulta en Perplexity, ChatGPT y Gemini para comparar.</p>
     <div class="total"><span>Estimado actual</span><b id="hdrTotal">—</b><span id="hdrSub"></span></div>
   </div>
 </header>
@@ -181,7 +181,7 @@ h3{font-size:18px;margin:30px 0 4px}
 
   <div class="auto">
     <h3 style="margin-top:6px">Buscar en todas automáticamente</h3>
-    <p class="note">Pregunta a la vez a Perplexity, ChatGPT, Gemini y Grok a través de tu servidor. Tarda de 30 a 90 segundos. Copilot no tiene API de búsqueda: usa su botón de abajo.</p>
+    <p class="note">Pregunta a la vez a Perplexity, ChatGPT y Gemini a través de tu servidor. Tarda de 10 a 90 segundos.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button id="goAll">Buscar en todas</button><button class="ghost" id="cfgBtn" aria-expanded="false">Configurar servidor</button></div>
     <div id="cfg" hidden>
       <label for="wUrl">Dirección del Worker</label><input id="wUrl" placeholder="https://hvac-precios.TU-CUENTA.workers.dev">
@@ -285,8 +285,6 @@ const AIS=[
  {n:'Perplexity',u:q=>'https://www.perplexity.ai/search?q='+q},
  {n:'ChatGPT',u:q=>'https://chatgpt.com/?hints=search&q='+q},
  {n:'Gemini',u:()=>'https://gemini.google.com/app',copy:1},
- {n:'Grok',u:q=>'https://grok.com/?q='+q},
- {n:'Copilot',u:q=>'https://copilot.microsoft.com/?q='+q},
  {n:'Google IA',u:q=>'https://www.google.com/search?udm=50&q='+q}
 ];
 
@@ -420,13 +418,14 @@ $('#goAll').addEventListener('click',async()=>{
  if(busy)return;saveW();
  if(!/^https:\/\//.test(W.url)||!W.pin){$('#cfg').hidden=false;$('#allMsg').textContent='Primero escribe la dirección del Worker y el PIN.';return}
  busy=true;$('#goAll').disabled=true;const out=$('#allOut');out.textContent='';
- let sec=0;const tick=setInterval(()=>{sec++;$('#allMsg').textContent=`Buscando en Perplexity, ChatGPT, Gemini y Grok… ${sec} s`},1000);
+ let sec=0;const tick=setInterval(()=>{sec++;$('#allMsg').textContent=`Buscando en Perplexity, ChatGPT y Gemini… ${sec} s`},1000);
  try{
   const res=await fetch(W.url,{method:'POST',headers:{'Content-Type':'application/json','X-App-Pin':W.pin},body:JSON.stringify({prompt:$('#prompt').value})});
   const d=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(d.error||('Error '+res.status));
   let n=0;
-  (d.results||[]).forEach(x=>{
+  const RES=(d.results||[]).filter(x=>AIS.some(a=>a.n===x.ai));
+  RES.forEach(x=>{
    const box=document.createElement('div');box.className='ans'+(x.ok?'':' err');
    const h=document.createElement('b');box.appendChild(h);
    if(x.ok){
@@ -439,7 +438,7 @@ $('#goAll').addEventListener('click',async()=>{
    }else{h.textContent=`${x.ai}: no respondió`;const p=document.createElement('p');p.className='note';p.textContent=x.error||'';box.appendChild(p)}
    out.appendChild(box)});
   bars(calc());save();
-  $('#allMsg').textContent=`Listo en ${sec} s. ${n} de ${(d.results||[]).length} buscadores dieron precio. El valor final ya se actualizó.`;
+  $('#allMsg').textContent=`Listo en ${sec} s. ${n} de ${RES.length} buscadores dieron precio. El valor final ya se actualizó.`;
  }catch(e){$('#allMsg').textContent='No se pudo buscar: '+e.message+'. Revisa la dirección, el PIN y que la app esté en tu GitHub Pages.'}
  finally{clearInterval(tick);busy=false;$('#goAll').disabled=false}
 });
