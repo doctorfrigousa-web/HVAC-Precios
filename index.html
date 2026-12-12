@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HVAC Precios Florida</title>
+<meta name="claude:search" content="App para estimar precios de trabajos de HVAC en Florida: tipo de equipo, mano de obra, materiales y piezas, y resultados. Genera la misma consulta para Perplexity, ChatGPT, Gemini, Grok y Copilot y permite comparar los precios que da cada buscador de IA contra una referencia. Calculadora de presupuesto de aire acondicionado, bomba de calor, mini-split, VRF, rooftop, refrigeradores y freezers comerciales, walk-in cooler, walk-in freezer y máquinas de hielo.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b5d63">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mut:light-dark(#5b6370,#93a3a8);--rule:light-dark(#dfe3e8,#22303a);--tl:light-dark(#0b5d63,#4fc1c8);--tlbg:light-dark(#e6f2f2,#123035);--card:light-dark(#f6f8f9,#121d21);--acc:light-dark(#b4231f,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,5vw,36px);margin-bottom:6px}
+a{color:var(--tl)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.note{color:var(--mut);font-size:13.5px}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+select,input{font:16px Inter,sans-serif;width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+button,.btn{font:600 15px Inter,sans-serif;min-height:46px;padding:10px 16px;border-radius:10px;border:1px solid var(--tl);background:var(--tl);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ghost{background:transparent;color:var(--tl)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--tl);color:#fff;padding:22px 0 20px}
+header h1{font-size:clamp(32px,6vw,48px)}
+header p{margin:8px 0 0;opacity:.9;max-width:62ch}
+.total{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin-top:14px;font-variant-numeric:tabular-nums}
+.total b{font-family:"Libre Caslon Text",serif;font-size:clamp(28px,6vw,40px);font-weight:400}
+.total span{font-size:14px;opacity:.85}
+</style>
+<header>
+  <div class="wrap">
+    <h1>HVAC Precios Florida</h1>
+    <p>Arma el trabajo, calcula un rango de referencia y lanza la misma consulta en Perplexity, ChatGPT, Gemini, Grok y Copilot para comparar.</p>
+    <div class="total"><span>Estimado actual</span><b id="hdrTotal">—</b><span id="hdrSub"></span></div>
+  </div>
+</header>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--bg);border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{background:transparent;color:var(--mut);border:0;flex-direction:column;gap:2px;font-size:12.5px;padding:6px 2px;min-height:58px;border-radius:12px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-selected=true]{background:var(--tlbg);color:var(--tl)}
+@media(min-width:900px){nav.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--rule);max-width:1240px;margin:0 auto;padding:8px 18px}nav.tabs button{flex-direction:row;font-size:15px;gap:8px}body{padding-bottom:30px}}
+section.view{display:none;padding:26px 0}
+section.view.on{display:block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 28px}
+</style>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="t-equipos" aria-selected="true" data-v="equipos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 8v8M8 12h8"/></svg>Tipo de equipo</button>
+  <button role="tab" id="t-mano" aria-selected="false" data-v="mano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg>Mano de obra</button>
+  <button role="tab" id="t-mat" aria-selected="false" data-v="mat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Materiales y piezas</button>
+  <button role="tab" id="t-res" aria-selected="false" data-v="res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resultados</button>
+</nav>
+
+<style>
+.eqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:16px}
+.eq{background:var(--card);border:2px solid transparent;border-radius:14px;padding:14px;text-align:left;color:var(--ink);display:block;min-height:0;font-weight:400}
+.eq b{display:block;font-size:16px}
+.eqg{grid-column:1/-1;font-weight:700;color:var(--tl);margin-top:8px}
+#espBox{display:none;background:var(--tlbg);border-radius:14px;padding:4px 16px 16px;margin-top:14px}#espBox.on{display:block}
+.eq small{color:var(--mut);font-size:13px}
+.eq[aria-pressed=true]{border-color:var(--tl);background:var(--tlbg)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{background:var(--card);color:var(--ink);border-color:var(--rule);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--tl);color:#fff;border-color:var(--tl)}
+</style>
+<main class="wrap">
+<section class="view on" id="v-equipos">
+  <h2>Tipo de equipo</h2>
+  <p class="note">Elige el equipo, el trabajo y la zona de Florida. Los rangos son precios instalados (equipo + instalación) publicados en guías de costos 2026.</p>
+  <div class="eqs" id="eqList"></div>
+  <div id="espBox"><div class="grid2">
+    <div><label for="espN">Nombre del equipo especial</label><input id="espN" placeholder="Ej. vitrina abierta, blast chiller, rack de compresores, cámara de flores"></div>
+    <div><label for="espLo">Precio instalado mínimo ($)</label><input id="espLo" type="number" inputmode="numeric"></div>
+    <div><label for="espHi">Precio instalado máximo ($)</label><input id="espHi" type="number" inputmode="numeric"></div>
+  </div><p class="note">Si no sabes el rango, déjalo en blanco y usa los botones de IA en Resultados para buscarlo.</p></div>
+  <div class="grid2">
+    <div><label>Tipo de trabajo</label><div class="seg" id="jobSeg"></div></div>
+    <div><label>Zona de Florida</label><div class="seg" id="regSeg"></div></div>
+    <div><label for="qty">Cantidad de unidades</label><input id="qty" type="number" min="1" value="1"></div>
+    <div><label for="tons">Capacidad (toneladas)</label><input id="tons" type="number" min="1" max="200" step="0.5" value="3"></div>
+    <div><label for="city">Ciudad o condado (opcional, para la consulta IA)</label><input id="city" placeholder="Ej. Orlando, Miami-Dade, Tampa"></div>
+    <div><label for="brand">Marca / modelo (opcional)</label><input id="brand" placeholder="Ej. Daikin REYQ-XATJU, Carrier, Goodman"></div>
+    <div><label for="seer">Eficiencia / refrigerante (opcional)</label><input id="seer" placeholder="Ej. 15.2 SEER2, R-454B"></div>
+  </div>
+</section>
+
+<style>
+.ref{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:18px}
+.ref ul{margin:6px 0 0;padding-left:18px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600}
+.chk input{width:24px;height:24px;min-height:0}
+</style>
+<section class="view" id="v-mano">
+  <h2>Mano de obra</h2>
+  <p class="note">Si el trabajo es instalación o reemplazo, la mano de obra principal ya va dentro del precio del equipo; aquí suma solo la visita y las horas extra.</p>
+  <div class="grid2">
+    <div><label for="rLo">Tarifa por hora cobrada al cliente — mínimo ($)</label><input id="rLo" type="number" value="75"></div>
+    <div><label for="rHi">Tarifa por hora — máximo ($)</label><input id="rHi" type="number" value="150"></div>
+    <div><label for="hrs">Horas de trabajo adicionales</label><input id="hrs" type="number" min="0" step="0.5" value="1"></div>
+    <div><label for="techs">Técnicos en sitio</label><input id="techs" type="number" min="1" value="1"></div>
+    <div><label for="scLo">Visita / diagnóstico — mínimo ($)</label><input id="scLo" type="number" value="75"></div>
+    <div><label for="scHi">Visita / diagnóstico — máximo ($)</label><input id="scHi" type="number" value="200"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="after"> Fuera de horario, fin de semana o feriado (+$50 a $150)</label>
+  <div class="ref">
+    <b>Referencias Florida 2026</b>
+    <ul>
+      <li>Tarifa al cliente: $75–$150/h; hasta $250/h con cuadrilla (HomeGuide, Fixr).</li>
+      <li>Visita o diagnóstico: $75–$200 (HomeGuide); en Florida $50 a más de $100 (Cool Today).</li>
+      <li>Salario del técnico en Florida: promedio $27.41/h, rango $18–$41 (Indeed). Comercial HVAC/R en el suroeste: $24.75–$34.50/h (ZipRecruiter).</li>
+    </ul>
+  </div>
+</section>
+
+<style>
+.parts{display:grid;gap:8px;margin-top:16px}
+.pt{display:grid;grid-template-columns:auto minmax(0,1fr) 84px;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px}
+.pt input[type=checkbox]{width:24px;height:24px;min-height:0}
+.pt input[type=number]{min-height:42px;padding:6px 8px;text-align:center}
+.pt small{display:block;color:var(--mut);font-size:13px}
+.grp{font-weight:700;margin:20px 0 2px;color:var(--tl)}
+</style>
+<section class="view" id="v-mat">
+  <h2>Materiales y piezas</h2>
+  <p class="note">Marca lo que lleva el trabajo y ajusta la cantidad. Precios de pieza instalada (pieza + mano de obra) salvo el refrigerante, que va por libra.</p>
+  <div id="partList"></div>
+</section>
+
+<style>
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:16px 0}
+.kpi div{border-top:3px solid var(--tl);padding-top:8px}
+.kpi b{display:block;font-family:"Libre Caslon Text",serif;font-size:28px;font-weight:400;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n,th.n{text-align:right}
+.ai{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:14px 0}
+.ai .btn{min-height:54px}
+.prompt{width:100%;min-height:170px;font:14px/1.5 ui-monospace,Menlo,monospace;padding:12px;border-radius:12px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
+.bars{display:grid;gap:10px;margin-top:12px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.track{position:relative;height:26px;background:var(--card);border-radius:6px}
+.fill{position:absolute;top:0;bottom:0;background:var(--tl);border-radius:6px;opacity:.85}
+.fill.r{background:var(--acc)}
+.track em{position:absolute;right:6px;top:3px;font-style:normal;font-size:12.5px;color:var(--mut)}
+.cmp input{min-height:40px;padding:6px 8px;font-size:16px}
+h3{font-size:18px;margin:30px 0 4px}
+.auto{background:var(--tlbg);border-radius:16px;padding:6px 16px 16px;margin-top:22px}
+.ans{background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:10px}
+.ans b{color:var(--tl)}.ans.err b{color:var(--acc)}
+.ans details{margin-top:6px}.ans pre{white-space:pre-wrap;font:13.5px/1.5 Inter,sans-serif;max-height:340px;overflow:auto;margin:6px 0 0}
+.paste{background:var(--card);border-radius:14px;padding:4px 14px 14px;margin:14px 0}
+.final{background:var(--tl);color:#fff;border-radius:16px;padding:20px;margin-top:28px}
+.final span{font-size:14px;opacity:.9}
+.final b{display:block;font-family:"Libre Caslon Text",serif;font-weight:400;font-size:clamp(40px,10vw,64px);line-height:1.05;margin:6px 0;font-variant-numeric:tabular-nums}
+.final p{margin:0 0 10px;opacity:.92}
+.srcrow{display:flex;flex-wrap:wrap;gap:6px}
+.srcrow i{font-style:normal;font-size:13px;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;font-variant-numeric:tabular-nums}
+</style>
+<section class="view" id="v-res">
+  <h2 id="resTitle">Resultados</h2>
+  <p class="note" id="resSub"></p>
+  <div class="kpi">
+    <div><span>Mínimo</span><b id="kLo">—</b></div>
+    <div><span>Punto medio</span><b id="kMid">—</b></div>
+    <div><span>Máximo</span><b id="kHi">—</b></div>
+  </div>
+  <table class="stack" id="brk"><thead><tr><th>Concepto</th><th class="n">Mínimo</th><th class="n">Máximo</th></tr></thead><tbody></tbody></table>
+
+  <div class="auto">
+    <h3 style="margin-top:6px">Buscar en todas automáticamente</h3>
+    <p class="note">Pregunta a la vez a Perplexity, ChatGPT, Gemini y Grok a través de tu servidor. Tarda de 30 a 90 segundos. Copilot no tiene API de búsqueda: usa su botón de abajo.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button id="goAll">Buscar en todas</button><button class="ghost" id="cfgBtn" aria-expanded="false">Configurar servidor</button></div>
+    <div id="cfg" hidden>
+      <label for="wUrl">Dirección del Worker</label><input id="wUrl" placeholder="https://hvac-precios.TU-CUENTA.workers.dev">
+      <label for="wPin">PIN de la app</label><input id="wPin" type="password" autocomplete="off">
+      <p class="note">Se guardan solo en este navegador.</p>
+    </div>
+    <p class="note" id="allMsg" aria-live="polite"></p>
+    <div id="allOut"></div>
+  </div>
+
+  <h3>Buscar en los buscadores de IA</h3>
+  <p class="note">Cada botón abre el buscador con la consulta ya escrita (Gemini no acepta consultas por enlace: el botón copia la consulta y abre Gemini, pégala allí).</p>
+  <div class="seg" id="langSeg" style="margin-top:10px"></div>
+  <div class="ai" id="aiBtns"></div>
+  <textarea class="prompt" id="prompt" aria-label="Consulta generada"></textarea>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button id="copyP">Copiar consulta</button><span class="note" id="copyMsg" aria-live="polite"></span></div>
+
+  <h3>Comparar lo que dijo cada IA</h3>
+  <p class="note">Pega la respuesta o anota el rango que te dio cada buscador. Se guarda en este navegador y se grafica contra la referencia.</p>
+  <div class="paste">
+    <label for="pasteAi">Pegar la respuesta completa de</label>
+    <select id="pasteAi"></select>
+    <textarea class="prompt" id="pasteTx" style="min-height:120px;margin-top:8px" placeholder="Pega aquí lo que respondió el buscador. La app busca los rangos de precio ($X – $Y) y toma el del total."></textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button id="pasteGo">Extraer precio total</button><span class="note" id="pasteMsg" aria-live="polite"></span></div>
+  </div>
+  <table class="cmp stack" id="cmp"><thead><tr><th>Buscador</th><th>Mínimo ($)</th><th>Máximo ($)</th><th>Nota / fuente</th></tr></thead><tbody></tbody></table>
+  <div class="bars" id="bars"></div>
+  <p class="note" id="consensus"></p>
+  <button class="ghost" id="clearCmp" style="margin-top:8px">Borrar comparación</button>
+
+  <div class="final">
+    <span>Estimación final — valor total único</span>
+    <b id="finalV">—</b>
+    <p id="finalTx"></p>
+    <div class="srcrow" id="finalRows"></div>
+  </div>
+
+  <h3>Fuentes de la referencia</h3>
+  <ul class="note" id="srcList"></ul>
+  <p class="note">Rangos orientativos de guías públicas 2026; la escala por toneladas en residencial es una aproximación de la app. Un presupuesto real depende del sitio, permisos y proveedor.</p>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const S={hvacpc:['HVAC Project Cost – Florida 2026','https://hvacprojectcost.com/hvac-replacement-cost-florida/'],askdoss:['AskDoss – AC replacement Florida 2026','https://askdoss.com/how-much-does-ac-replacement-cost-in-florida-in-2026/'],modern:['Modernize – Central AC Florida','https://modernize.com/hvac/central-air-conditioner-installation/cost/florida'],fcc:['Florida Contractor Check – AC 2026','https://www.floridacontractorcheck.com/blog/ac-replacement-cost-florida-2026'],pick:['PickHVAC – Commercial HVAC 2026','https://www.pickhvac.com/?p=46451'],hg:['HomeGuide – HVAC repair cost','https://homeguide.com/costs/hvac-repair-cost'],fixr:['Fixr – AC repair 2026','https://www.fixr.com/costs/central-air-conditioner-repair'],miami:['AC repair cost Miami 2026','https://airductcleaning-miami.pages.dev/blog/ac-repair-cost-miami-2026/'],nh:['NearbyHunt – HVAC repair 2026','https://nearbyhunt.com/articles/hvac-repair-cost'],tampa:['Contractor Mag – datos Tampa Bay','https://www.contractormag.com/plumbing/residential-plumbing/news/55394984/tampa-bay-service-data-reveals-what-homeowners-actually-paid-for-hvac-and-plumbing-repairs'],orl:['AC repair Orlando 2026','https://smarthome-html-version.pages.dev/our-blog/ac-repair-cost-orlando-2026'],mod2:['Modernize – AC repair','https://modernize.com/?p=171341'],hadv:['HomeAdvisor – HVAC repair','https://www.homeadvisor.com/cost/heating-and-cooling/repair-an-hvac-system'],cool:['Cool Today – AC repair Florida','https://www.cooltoday.com/blog/cost-to-repair-an-air-conditioner-in-florida'],angi:['Angi – R-410A por libra 2026','https://www.angi.com/articles/what-cost-r410a-freon-pound.htm'],acd:['AC Direct – R-410A 2026','https://acdirect.com/blogs/learn/r410a-refrigerant-price-2026'],r454:['Guía R-454B 2026','https://new.risingsunartscentre.org/news/r-454b-cost-per-pound-guide-2026.html'],wfa:['AC replacement cost Florida (extras)','https://wfa-site.vercel.app/blog/ac-replacement-cost-florida'],qh:['Quality Home Air Care – commercial AC','https://qualityhomeaircare.com/?p=51070'],pricer:['ThePricer – walk-in cooler 2026','https://www.thepricer.org/cost-to-install-a-walk-in-cooler/'],lcfrz:['LatestCost – walk-in freezer 2026','https://latestcost.com/how-much-does-it-cost-build-walk-freezer/'],lccold:['LatestCost – cold storage equipment 2026','https://latestcost.com/cold-storage-equipment-cost-type-size-installation/'],katom:['KaTom – ice maker cost 2026','https://www.katom.com/learning-center/ice-maker-cost-2026-pricing-guide.html'],sdar:['Lista de precios refrigeración comercial (Los Ángeles 2026)','https://sdar-v2.pages.dev/price-list/commercial-walk-in-freezer-repair-cost/'],sdar2:['Reparación refrigerador comercial (Los Ángeles 2026)','https://sdar-v2.pages.dev/price-list/commercial-refrigerator-repair-cost/'],indeed:['Indeed – HVAC technician salary Florida','https://www.indeed.com/salaries/HVAC-Apprentice-Salaries,-Florida']};
+
+// Equipos: rangos instalados por zona [Norte, Centro, Sur]; per:'ton' = precio por tonelada
+const EQ=[
+ {id:'ac',g:'Aire acondicionado',n:'AC central split',d:'Condensadora + manejadora',r:[[4500,9000],[5000,10500],[6000,13000]],sc:1,src:'hvacpc'},
+ {id:'hp',n:'Bomba de calor split',d:'Heat pump aire-aire',r:[[5000,11500],[5500,12500],[6500,15500]],sc:1,src:'hvacpc'},
+ {id:'pkg',n:'Unidad paquete',d:'Residencial, todo en uno',r:[[5000,12000]],sc:1,src:'askdoss'},
+ {id:'mini',n:'Mini-split ductless',d:'1 zona o pocas',r:[[3000,10500]],src:'modern'},
+ {id:'multi',n:'Mini-split multi-zona',d:'2 a 4 zonas',r:[[6500,14000]],src:'fcc'},
+ {id:'vrf',n:'VRF / VRV',d:'Comercial, por tonelada',r:[[2500,6500]],per:1,src:'pick'},
+ {id:'rtu',n:'Rooftop (RTU)',d:'Paquete comercial, por tonelada',r:[[1500,4000]],per:1,src:'pick'},
+ {id:'split_c',n:'Split comercial',d:'Mini-comercial, por tonelada',r:[[1200,3000]],per:1,src:'pick'},
+ {id:'geo',n:'Geotérmica',d:'Bomba de calor geotérmica',r:[[18000,35000]],src:'askdoss'},
+ {id:'reach',g:'Refrigeración comercial',n:'Refrigerador comercial',d:'Reach-in, por unidad',r:[[1500,12000]],u:1,src:'lccold'},
+ {id:'rfrz',n:'Freezer comercial',d:'Reach-in, por unidad',r:[[1500,12000]],u:1,src:'lccold'},
+ {id:'wic',n:'Walk-in cooler',d:'Cuarto frío instalado (restaurante estándar)',r:[[12000,25000]],u:1,src:'pricer'},
+ {id:'wif',n:'Walk-in freezer',d:'Cuarto de congelación instalado, pequeño a mediano',r:[[15000,40000]],u:1,src:'lcfrz'},
+ {id:'ice',g:'Equipos especiales',n:'Máquina de hielo',d:'Equipo $1,500–$13,000 + instalación $500–$2,500',r:[[2000,15500]],u:1,src:'katom'},
+ {id:'esp',n:'Equipo especial',d:'Escribe el equipo y tu rango de precio',r:[[0,0]],u:1,custom:1,src:''}
+];
+const JOBS=[['inst','Instalación nueva'],['repl','Reemplazo'],['rep','Reparación'],['mant','Mantenimiento']];
+const REG=[['N','Norte (Jacksonville)'],['C','Centro (Tampa/Orlando)'],['S','Sur (Miami/Ft. Lauderdale)']];
+
+// Piezas: [id, nombre, lo, hi, unidad, fuente, grupo]
+const PARTS=[
+ ['cap','Capacitor',150,400,'c/u','hg','Eléctrico'],
+ ['cont','Contactor / relé',150,350,'c/u','miami','Eléctrico'],
+ ['board','Tarjeta de control',350,1200,'c/u','mod2','Eléctrico'],
+ ['tstat','Termostato',150,450,'c/u','mod2','Eléctrico'],
+ ['cfm','Motor ventilador condensadora',250,737,'c/u','tampa','Motores y compresor'],
+ ['bfm','Motor blower (manejadora)',350,900,'c/u','orl','Motores y compresor'],
+ ['comp','Compresor',1500,3500,'c/u','nh','Motores y compresor'],
+ ['evap','Serpentín evaporador',1000,3500,'c/u','nh','Serpentines y válvulas'],
+ ['cond','Serpentín condensador',1500,3000,'c/u','nh','Serpentines y válvulas'],
+ ['txv','Válvula TXV/TEV',100,500,'c/u','hadv','Serpentines y válvulas'],
+ ['leak','Detección de fuga + recarga',200,1500,'trabajo','mod2','Refrigerante'],
+ ['r410','R-410A',40,90,'lb','acd','Refrigerante'],
+ ['r454','R-454B',40,120,'lb','r454','Refrigerante'],
+ ['drain','Limpieza de drenaje',75,250,'trabajo','orl','Drenaje y mantenimiento'],
+ ['cpump','Bomba de condensado',115,200,'c/u','cool','Drenaje y mantenimiento'],
+ ['tune','Mantenimiento anual',150,300,'servicio','hg','Drenaje y mantenimiento'],
+ ['cdiag','Diagnóstico refrigeración comercial',120,149,'visita','sdar2','Refrigeración comercial'],
+ ['defrost','Sistema de deshielo (resistencia, timer, termostato)',280,440,'c/u, solo M.O.','sdar','Refrigeración comercial'],
+ ['efm','Motor ventilador evaporador',240,420,'c/u, solo M.O.','sdar','Refrigeración comercial'],
+ ['ccomp','Cambio de compresor (refrigeración)',380,580,'c/u, solo M.O.','sdar','Refrigeración comercial'],
+ ['gasket','Empaque de puerta',180,320,'c/u, solo M.O.','sdar2','Refrigeración comercial'],
+ ['permit','Permiso',50,750,'c/u','wfa','Instalación y extras'],
+ ['elec','Trabajo eléctrico',200,1000,'trabajo','wfa','Instalación y extras'],
+ ['duct','Ductos (mejora/reemplazo)',3000,6000,'trabajo','wfa','Instalación y extras'],
+ ['crane','Grúa (comercial)',800,1800,'día','qh','Instalación y extras']
+];
+
+const AIS=[
+ {n:'Perplexity',u:q=>'https://www.perplexity.ai/search?q='+q},
+ {n:'ChatGPT',u:q=>'https://chatgpt.com/?hints=search&q='+q},
+ {n:'Gemini',u:()=>'https://gemini.google.com/app',copy:1},
+ {n:'Grok',u:q=>'https://grok.com/?q='+q},
+ {n:'Copilot',u:q=>'https://copilot.microsoft.com/?q='+q},
+ {n:'Google IA',u:q=>'https://www.google.com/search?udm=50&q='+q}
+];
+
+const KEY='hvacfl-v1';
+let st={qty:1,espN:'',espLo:'',espHi:'',eq:'ac',job:'repl',reg:'C',tons:3,city:'',brand:'',seer:'',rLo:75,rHi:150,hrs:1,techs:1,scLo:75,scHi:200,after:false,parts:{},lang:'es',cmp:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+// UI build
+$('#eqList').innerHTML=EQ.map(e=>(e.g?`<div class="eqg">${e.g}</div>`:'')+`<button class="eq" data-id="${e.id}" aria-pressed="false"><b>${e.n}</b><small>${e.d}</small></button>`).join('');
+$('#jobSeg').innerHTML=JOBS.map(j=>`<button data-id="${j[0]}">${j[1]}</button>`).join('');
+$('#regSeg').innerHTML=REG.map(j=>`<button data-id="${j[0]}">${j[1]}</button>`).join('');
+$('#langSeg').innerHTML=[['es','Consulta en español'],['en','Query in English']].map(j=>`<button data-id="${j[0]}">${j[1]}</button>`).join('');
+let g='';
+$('#partList').innerHTML=PARTS.map(p=>{const h=p[6]!==g?`<div class="grp">${p[6]}</div>`:'';g=p[6];return h+`<div class="pt"><input type="checkbox" id="p-${p[0]}" data-p="${p[0]}" aria-label="${p[1]}"><label for="p-${p[0]}" style="margin:0;font-weight:500">${p[1]}<small>${money(p[2])}–${money(p[3])} por ${p[4]}</small></label><input type="number" min="0" step="${p[4]==='lb'?1:1}" value="${p[4]==='lb'?6:1}" data-q="${p[0]}" aria-label="Cantidad ${p[1]}"></div>`}).join('');
+$('#aiBtns').innerHTML=AIS.map((a,i)=>`<a class="btn" data-ai="${i}" target="_blank" rel="noopener" href="#">${a.n}</a>`).join('');
+$('#cmp tbody').innerHTML=AIS.map(a=>`<tr><td>${a.n}</td><td><input type="number" data-c="${a.n}" data-k="lo" inputmode="numeric"></td><td><input type="number" data-c="${a.n}" data-k="hi" inputmode="numeric"></td><td><input data-c="${a.n}" data-k="note"></td></tr>`).join('');
+const srcs=new Set([...EQ.map(e=>e.src),...PARTS.map(p=>p[5]),'hg','fixr','cool','indeed']);
+$('#srcList').innerHTML=[...srcs].filter(k=>S[k]).map(k=>`<li><a href="${S[k][1]}" target="_blank" rel="noopener">${S[k][0]}</a></li>`).join('');
+
+// restore inputs
+['tons','city','brand','seer','rLo','rHi','hrs','techs','scLo','scHi','qty','espN','espLo','espHi'].forEach(k=>{$('#'+k).value=st[k]});
+$('#after').checked=st.after;
+PARTS.forEach(p=>{const s=st.parts[p[0]];if(s){$('#p-'+p[0]).checked=!!s.on;$(`[data-q="${p[0]}"]`).value=s.q}});
+document.querySelectorAll('#cmp input').forEach(i=>{const c=st.cmp[i.dataset.c];if(c&&c[i.dataset.k]!=null)i.value=c[i.dataset.k]});
+
+const eqName=e=>e.custom&&st.espN?st.espN:e.n;
+function calc(){
+ const e=EQ.find(x=>x.id===st.eq),rows=[];let lo=0,hi=0;
+ const t=Math.max(0.5,+st.tons||3);
+ if(st.job==='inst'||st.job==='repl'){
+  const ri=e.r.length>1?{N:0,C:1,S:2}[st.reg]:0;let [a,b]=e.custom?[+st.espLo||0,+st.espHi||0]:e.r[ri];
+  if(e.per){a*=t;b*=t}else if(e.sc){const f=0.75+t/12;a*=f;b*=f}
+  const q=Math.max(1,Math.round(+st.qty||1));a*=q;b*=q;
+  rows.push([eqName(e)+(q>1?` × ${q}`:'')+(e.per?` (${t} t × ${money(e.r[0][0])}–${money(e.r[0][1])}/t)`:e.sc?` (${t} t)`:''),a,b]);lo+=a;hi+=b;
+ }
+ const tech=Math.max(1,+st.techs||1),h=Math.max(0,+st.hrs||0);
+ rows.push(['Visita / diagnóstico',+st.scLo||0,+st.scHi||0]);lo+=+st.scLo||0;hi+=+st.scHi||0;
+ if(h>0){const a=h*tech*(+st.rLo||0),b=h*tech*(+st.rHi||0);rows.push([`Mano de obra adicional (${h} h × ${tech} téc.)`,a,b]);lo+=a;hi+=b}
+ if(st.after){rows.push(['Recargo fuera de horario',50,150]);lo+=50;hi+=150}
+ PARTS.forEach(p=>{const s=st.parts[p[0]];if(s&&s.on){const q=Math.max(0,+s.q||0);if(!q)return;const a=p[2]*q,b=p[3]*q;rows.push([`${p[1]} × ${q} ${p[4]}`,a,b]);lo+=a;hi+=b}});
+ return {e,rows,lo,hi};
+}
+
+function prompt(r){
+ const e=r.e,job=JOBS.find(j=>j[0]===st.job)[1],reg=REG.find(j=>j[0]===st.reg)[1];
+ const parts=PARTS.filter(p=>st.parts[p[0]]&&st.parts[p[0]].on).map(p=>`${p[1]} (${st.parts[p[0]].q} ${p[4]})`);
+ const place=st.city?`${st.city}, Florida`:`Florida – ${reg}`;
+ const jobEn={inst:'new installation',repl:'replacement',rep:'repair',mant:'maintenance'}[st.job];
+ if(st.lang==='en')return `Search current 2026 prices for an HVAC job in ${place}, USA.
+Equipment: ${eqName(e)}${e.custom?'':' ('+e.d+')'}${+st.qty>1?', quantity '+st.qty:''}${e.u?'':', '+st.tons+' tons'}${st.brand?', '+st.brand:''}${st.seer?', '+st.seer:''}.
+Job type: ${jobEn}.
+${parts.length?'Parts and materials needed: '+parts.join(', ')+'.\n':''}Give me in USD: 1) installed price range (low/average/high), 2) labor rate per hour and estimated labor hours, 3) price of each part/material, 4) permit and extra costs. Cite the websites (HomeAdvisor, Angi, Fixr, HomeGuide, local Florida contractors, supply houses) with links and dates. Answer with a short table.`;
+ return `Busca precios actuales (2026) de un trabajo de HVAC en ${place}, Estados Unidos.
+Equipo: ${eqName(e)}${e.custom?'':' ('+e.d+')'}${+st.qty>1?', cantidad '+st.qty:''}${e.u?'':', '+st.tons+' toneladas'}${st.brand?', '+st.brand:''}${st.seer?', '+st.seer:''}.
+Tipo de trabajo: ${job}.
+${parts.length?'Piezas y materiales: '+parts.join(', ')+'.\n':''}Dame en USD: 1) rango de precio instalado (mínimo/promedio/máximo), 2) tarifa de mano de obra por hora y horas estimadas, 3) precio de cada pieza o material, 4) permisos y costos extra. Cita las páginas web (HomeAdvisor, Angi, Fixr, HomeGuide, contratistas locales de Florida, distribuidores) con enlace y fecha. Responde con una tabla corta.`;
+}
+
+function render(){
+ document.querySelectorAll('.eq').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===st.eq));
+ $('#espBox').classList.toggle('on',st.eq==='esp');
+ document.querySelectorAll('#jobSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===st.job));
+ document.querySelectorAll('#regSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===st.reg));
+ document.querySelectorAll('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===st.lang));
+ const r=calc();
+ $('#hdrTotal').textContent=`${money(r.lo)} – ${money(r.hi)}`;
+ $('#hdrSub').textContent=`${eqName(r.e)} · ${JOBS.find(j=>j[0]===st.job)[1]} · ${r.e.u?'':st.tons+' t'}`;
+ $('#kLo').textContent=money(r.lo);$('#kHi').textContent=money(r.hi);$('#kMid').textContent=money((r.lo+r.hi)/2);
+ $('#resTitle').textContent=`${eqName(r.e)}: ${money(r.lo)} a ${money(r.hi)}`;
+ $('#resSub').textContent=`${JOBS.find(j=>j[0]===st.job)[1]} en ${st.city||REG.find(j=>j[0]===st.reg)[1]}, Florida. Referencia de guías de costos 2026.`;
+ const tb=$('#brk tbody');tb.textContent='';
+ r.rows.forEach(x=>{const tr=document.createElement('tr');[x[0],money(x[1]),money(x[2])].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i)td.className='n';tr.appendChild(td)});tb.appendChild(tr)});
+ const p=prompt(r);$('#prompt').value=p;const q=encodeURIComponent(p);
+ document.querySelectorAll('[data-ai]').forEach(a=>{a.href=AIS[+a.dataset.ai].u(q)});
+ bars(r);save();
+}
+
+function bars(r){
+ const list=[['Referencia',r.lo,r.hi,1]];
+ AIS.forEach(a=>{const c=st.cmp[a.n];if(c&&+c.lo>0&&+c.hi>0)list.push([a.n,+c.lo,+c.hi,0])});
+ const max=Math.max(...list.map(x=>x[2]))*1.05||1;
+ $('#bars').innerHTML=list.map(x=>`<div class="bar"><span>${x[0]}</span><div class="track"><div class="fill${x[3]?' r':''}" style="left:${x[1]/max*100}%;width:${Math.max(1,(x[2]-x[1])/max*100)}%"></div><em>${money(x[1])}–${money(x[2])}</em></div></div>`).join('');
+ const ai=list.filter(x=>!x[3]);
+ $('#consensus').textContent=ai.length?`Promedio de ${ai.length} buscador${ai.length>1?'es':''}: ${money(ai.reduce((s,x)=>s+x[1],0)/ai.length)} – ${money(ai.reduce((s,x)=>s+x[2],0)/ai.length)}. Referencia: ${money(r.lo)} – ${money(r.hi)}.`:'Aún no hay rangos de IA anotados.';
+ const mids=list.map(x=>[x[0],(x[1]+x[2])/2]).filter(x=>x[1]>0);
+ if(!mids.length){$('#finalV').textContent='—';$('#finalTx').textContent='Completa el equipo o las piezas para calcular.';$('#finalRows').textContent='';return}
+ const v=mids.reduce((s,x)=>s+x[1],0)/mids.length;
+ const vals=mids.map(x=>x[1]),sp=Math.max(...vals)-Math.min(...vals);
+ $('#finalV').textContent=money(Math.round(v/50)*50);
+ $('#hdrTotal').textContent=money(Math.round(v/50)*50);
+ $('#hdrSub').textContent=`total estimado · rango ${money(r.lo)} – ${money(r.hi)}`;
+ $('#finalTx').textContent=mids.length>1?`Promedio del punto medio de ${mids.length} fuentes (referencia + ${mids.length-1} buscador${mids.length>2?'es':''} de IA). Diferencia entre fuentes: ${money(sp)}.`:'Solo con la referencia por ahora. Anota o pega lo que diga cada IA para afinar el valor.';
+ $('#finalRows').innerHTML=mids.map(x=>`<i>${esc(x[0])}: ${money(x[1])}</i>`).join('');
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function extract(t){
+ const tl=/TOTAL:\s*\$?\s?([\d,]+(?:\.\d+)?)\s*(?:-|–|—|a|to)\s*\$?\s?([\d,]+(?:\.\d+)?)/i.exec(t);
+ if(tl){const a=+tl[1].replace(/,/g,''),b=+tl[2].replace(/,/g,'');if(a>0&&b>=a)return [a,b]}
+ const n=x=>{x=x.replace(/[$,\s]/g,'');let m=1;if(/k$/i.test(x)){m=1000;x=x.slice(0,-1)}return parseFloat(x)*m};
+ const re=/\$\s?([\d,]+(?:\.\d+)?\s?[kK]?)\s*(?:-|–|—|to|a|hasta)\s*\$?\s?([\d,]+(?:\.\d+)?\s?[kK]?)/g;
+ let m,best=null;
+ while((m=re.exec(t))){const a=n(m[1]),b=n(m[2]);if(a>0&&b>=a&&(!best||b>best[1]))best=[a,b]}
+ if(best)return best;
+ const all=[...t.matchAll(/\$\s?([\d,]+(?:\.\d+)?\s?[kK]?)/g)].map(x=>n(x[1])).filter(x=>x>0);
+ return all.length?[Math.min(...all),Math.max(...all)]:null;
+}
+
+// events
+$('#eqList').addEventListener('click',ev=>{const b=ev.target.closest('.eq');if(!b)return;st.eq=b.dataset.id;if(['vrf','rtu','split_c'].includes(st.eq)&&+st.tons<5){st.tons=10;$('#tons').value=10}render()});
+$('#jobSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;st.job=b.dataset.id;if(st.job==='inst'||st.job==='repl'){st.hrs=0;$('#hrs').value=0}else if(+st.hrs===0){st.hrs=1;$('#hrs').value=1}render()});
+$('#regSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){st.reg=b.dataset.id;render()}});
+$('#langSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){st.lang=b.dataset.id;render()}});
+['tons','city','brand','seer','rLo','rHi','hrs','techs','scLo','scHi','qty','espN','espLo','espHi'].forEach(k=>$('#'+k).addEventListener('input',e=>{st[k]=e.target.value;render()}));
+$('#after').addEventListener('change',e=>{st.after=e.target.checked;render()});
+$('#partList').addEventListener('input',e=>{const id=e.target.dataset.p||e.target.dataset.q;if(!id)return;st.parts[id]={on:$('#p-'+id).checked,q:$(`[data-q="${id}"]`).value};render()});
+$('#cmp').addEventListener('input',e=>{const i=e.target;if(!i.dataset.c)return;(st.cmp[i.dataset.c]=st.cmp[i.dataset.c]||{})[i.dataset.k]=i.value;bars(calc());save()});
+$('#pasteAi').innerHTML=AIS.map(a=>`<option>${a.n}</option>`).join('');
+$('#pasteGo').addEventListener('click',()=>{const ai=$('#pasteAi').value,x=extract($('#pasteTx').value);
+ if(!x){$('#pasteMsg').textContent='No encontré precios en ese texto.';return}
+ st.cmp[ai]=Object.assign(st.cmp[ai]||{},{lo:Math.round(x[0]),hi:Math.round(x[1])});
+ document.querySelectorAll(`#cmp input[data-c="${ai}"]`).forEach(i=>{if(i.dataset.k!=='note')i.value=st.cmp[ai][i.dataset.k]});
+ $('#pasteMsg').textContent=`${ai}: ${money(x[0])} – ${money(x[1])}. Revisa y corrige si hace falta.`;$('#pasteTx').value='';bars(calc());save()});
+const W={url:'',pin:''};try{Object.assign(W,JSON.parse(localStorage.getItem('hvacfl-worker')||'{}'))}catch(e){}
+$('#wUrl').value=W.url;$('#wPin').value=W.pin;
+const saveW=()=>{W.url=$('#wUrl').value.trim().replace(/\/$/,'');W.pin=$('#wPin').value;try{localStorage.setItem('hvacfl-worker',JSON.stringify(W))}catch(e){}};
+$('#wUrl').addEventListener('input',saveW);$('#wPin').addEventListener('input',saveW);
+$('#cfgBtn').addEventListener('click',()=>{const c=$('#cfg');c.hidden=!c.hidden;$('#cfgBtn').setAttribute('aria-expanded',!c.hidden)});
+let busy=false;
+$('#goAll').addEventListener('click',async()=>{
+ if(busy)return;saveW();
+ if(!/^https:\/\//.test(W.url)||!W.pin){$('#cfg').hidden=false;$('#allMsg').textContent='Primero escribe la dirección del Worker y el PIN.';return}
+ busy=true;$('#goAll').disabled=true;const out=$('#allOut');out.textContent='';
+ let sec=0;const tick=setInterval(()=>{sec++;$('#allMsg').textContent=`Buscando en Perplexity, ChatGPT, Gemini y Grok… ${sec} s`},1000);
+ try{
+  const res=await fetch(W.url,{method:'POST',headers:{'Content-Type':'application/json','X-App-Pin':W.pin},body:JSON.stringify({prompt:$('#prompt').value})});
+  const d=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(d.error||('Error '+res.status));
+  let n=0;
+  (d.results||[]).forEach(x=>{
+   const box=document.createElement('div');box.className='ans'+(x.ok?'':' err');
+   const h=document.createElement('b');box.appendChild(h);
+   if(x.ok){
+    const v=extract(x.text||'');
+    if(v){st.cmp[x.ai]=Object.assign(st.cmp[x.ai]||{},{lo:Math.round(v[0]),hi:Math.round(v[1]),note:'Automático'});n++;
+     document.querySelectorAll(`#cmp input[data-c="${x.ai}"]`).forEach(i=>{i.value=st.cmp[x.ai][i.dataset.k]??''})}
+    h.textContent=`${x.ai}: `+(v?`${money(v[0])} – ${money(v[1])}`:'sin precio claro');
+    const det=document.createElement('details'),sm=document.createElement('summary'),pre=document.createElement('pre');
+    sm.textContent='Ver respuesta completa';pre.textContent=x.text||'';det.append(sm,pre);box.appendChild(det);
+   }else{h.textContent=`${x.ai}: no respondió`;const p=document.createElement('p');p.className='note';p.textContent=x.error||'';box.appendChild(p)}
+   out.appendChild(box)});
+  bars(calc());save();
+  $('#allMsg').textContent=`Listo en ${sec} s. ${n} de ${(d.results||[]).length} buscadores dieron precio. El valor final ya se actualizó.`;
+ }catch(e){$('#allMsg').textContent='No se pudo buscar: '+e.message+'. Revisa la dirección, el PIN y que la app esté en tu GitHub Pages.'}
+ finally{clearInterval(tick);busy=false;$('#goAll').disabled=false}
+});
+$('#clearCmp').addEventListener('click',()=>{st.cmp={};document.querySelectorAll('#cmp input').forEach(i=>i.value='');render()});
+const copy=async()=>{try{await navigator.clipboard.writeText($('#prompt').value);$('#copyMsg').textContent='Consulta copiada.';return true}catch(e){$('#prompt').select();$('#copyMsg').textContent='Selecciona el texto y cópialo manualmente.';return false}};
+$('#copyP').addEventListener('click',copy);
+$('#aiBtns').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(a&&AIS[+a.dataset.ai].copy){copy();$('#copyMsg').textContent='Consulta copiada: pégala en Gemini.'}});
+$('#prompt').addEventListener('input',e=>{const q=encodeURIComponent(e.target.value);document.querySelectorAll('[data-ai]').forEach(a=>{a.href=AIS[+a.dataset.ai].u(q)})});
+const views=['equipos','mano','mat','res'];
+function show(v){if(!views.includes(v))v='equipos';views.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);$('#t-'+x).setAttribute('aria-selected',x===v)});window.scrollTo({top:0})}
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v}});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+render();
+}
+</script>
+</body>
+</html>
