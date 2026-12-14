@@ -7,7 +7,7 @@
 // Variables normales (texto):
 //   ALLOWED_ORIGIN  -> por ejemplo https://TU-USUARIO.github.io
 // Variables opcionales para cambiar de modelo sin tocar el código:
-//   PPLX_MODEL (perplexity/sonar), OPENAI_MODEL (gpt-5.5), GEMINI_MODEL (gemini-3.6-flash), XAI_MODEL (grok-4.7)
+//   PPLX_MODEL (perplexity/sonar), OPENAI_MODEL (gpt-5.5), OPENAI_EFFORT (low), GEMINI_MODEL (gemini-3.6-flash), XAI_MODEL (grok-4.7)
 
 const TOTAL_RULE =
   "\n\nAl final de tu respuesta escribe UNA línea exactamente con este formato (solo números, en dólares):\nTOTAL: $MINIMO - $MAXIMO";
@@ -52,7 +52,7 @@ export default {
       jobs.map(async ([ai, key, fn]) => {
         if (!key) return { ai, ok: false, error: "Falta la clave de API en Cloudflare" };
         try {
-          const text = await withTimeout(fn(), 90000);
+          const text = await withTimeout(fn(), 150000);
           return { ai, ok: true, text };
         } catch (e) {
           return { ai, ok: false, error: String(e.message || e).slice(0, 300) };
@@ -100,6 +100,8 @@ async function openai(q, env) {
     model: env.OPENAI_MODEL || "gpt-5.5",
     input: q,
     tools: [{ type: "web_search" }],
+    // "low" = responde más rápido. Cambia con la variable OPENAI_EFFORT (none, low, medium, high).
+    ...(env.OPENAI_EFFORT === "none" ? {} : { reasoning: { effort: env.OPENAI_EFFORT || "low" } }),
   });
   return responsesText(d);
 }
