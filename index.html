@@ -67,6 +67,15 @@ section.view.on{display:block}
 .eqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:16px}
 .eq{background:var(--card);border:2px solid transparent;border-radius:14px;padding:14px;text-align:left;color:var(--ink);display:block;min-height:0;font-weight:400}
 .eq b{display:block;font-size:16px}
+.addp{background:var(--bg);border-radius:12px;padding:4px 14px 14px;margin-top:10px}
+.rp .del{grid-column:2/-1;justify-self:start;min-height:36px;padding:4px 12px;font-size:13.5px;background:transparent;color:var(--acc);border-color:var(--acc)}
+#repBox{background:var(--tlbg);border-radius:16px;padding:14px 16px;margin-top:20px}
+.rephd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rephd b{font-family:"Libre Caslon Text",serif;font-size:28px;font-weight:400;color:var(--tl)}
+.rp{display:grid;grid-template-columns:auto minmax(0,1fr) 76px;gap:8px 12px;align-items:center;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}
+.rp input[type=checkbox]{width:24px;height:24px;min-height:0}.rp input[type=number]{min-height:42px;padding:6px;text-align:center}
+.rp small{display:block;color:var(--mut);font-size:13px}.rp .cx{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px}
+.rp .cx button{min-height:38px;padding:6px 12px;font-size:14px;background:var(--card);color:var(--ink);border-color:var(--rule);font-weight:500}
+.rp .cx button[aria-pressed=true]{background:var(--tl);color:#fff;border-color:var(--tl)}.rp .sub{grid-column:2/-1;font-size:14px;color:var(--tl);font-variant-numeric:tabular-nums}
 .eqg{grid-column:1/-1;font-weight:700;color:var(--tl);margin-top:8px}
 #espBox{display:none;background:var(--tlbg);border-radius:14px;padding:4px 16px 16px;margin-top:14px}#espBox.on{display:block}
 .eq small{color:var(--mut);font-size:13px}
@@ -93,6 +102,22 @@ section.view.on{display:block}
     <div><label for="city">Ciudad o condado (opcional, para la consulta IA)</label><input id="city" placeholder="Ej. Orlando, Miami-Dade, Tampa"></div>
     <div><label for="brand">Marca / modelo (opcional)</label><input id="brand" placeholder="Ej. Daikin REYQ-XATJU, Carrier, Goodman"></div>
     <div><label for="seer">Eficiencia / refrigerante (opcional)</label><input id="seer" placeholder="Ej. 15.2 SEER2, R-454B"></div>
+  </div>
+  <div id="repBox" hidden>
+    <div class="rephd"><h3 style="margin:0">Piezas a reparar</h3><b id="repTot">$0</b></div>
+    <p class="note">Marca cada pieza, pon la cantidad y la complejidad del trabajo. Fácil ×0.85: acceso libre, cambio directo. Normal ×1.00: lo típico. Difícil ×1.35: techo, ático, espacio reducido, soldadura o equipo comercial. Los multiplicadores son una aproximación de la app sobre el precio instalado (pieza + mano de obra).</p>
+    <button class="ghost" id="addPBtn" aria-expanded="false" style="margin-top:8px">+ Agregar piezas</button>
+    <div id="addP" class="addp" hidden>
+      <label for="npN">Nombre de la pieza</label><input id="npN" placeholder="Ej. Sensor de temperatura, válvula de 4 vías, EEV">
+      <div class="grid2">
+        <div><label for="npLo">Precio mínimo instalado ($)</label><input id="npLo" type="number" min="0" inputmode="decimal"></div>
+        <div><label for="npHi">Precio máximo instalado ($)</label><input id="npHi" type="number" min="0" inputmode="decimal" placeholder="Igual al mínimo si lo dejas vacío"></div>
+        <div><label for="npQ">Cantidad</label><input id="npQ" type="number" min="1" value="1"></div>
+        <div><label>Complejidad</label><div class="seg" id="npCx"><button type="button" data-v="f">Fácil</button><button type="button" data-v="n" aria-pressed="true">Normal</button><button type="button" data-v="d">Difícil</button></div></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px"><button id="npSave">Guardar pieza</button><span class="note" id="npMsg" aria-live="polite"></span></div>
+    </div>
+    <div id="repList"></div>
   </div>
 </section>
 
@@ -150,13 +175,22 @@ td.n,th.n{text-align:right}
 .ai .btn{min-height:54px}
 .prompt{width:100%;min-height:170px;font:14px/1.5 ui-monospace,Menlo,monospace;padding:12px;border-radius:12px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
 .bars{display:grid;gap:10px;margin-top:12px}
-.bar{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
 .track{position:relative;height:26px;background:var(--card);border-radius:6px}
 .fill{position:absolute;top:0;bottom:0;background:var(--tl);border-radius:6px;opacity:.85}
 .fill.r{background:var(--acc)}
-.track em{position:absolute;right:6px;top:3px;font-style:normal;font-size:12.5px;color:var(--mut)}
+.bar em{font-style:normal;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
 .cmp input{min-height:40px;padding:6px 8px;font-size:16px}
 h3{font-size:18px;margin:30px 0 4px}
+[hidden]{display:none!important}
+.live{background:var(--tlbg);border-radius:16px;padding:14px 16px;margin:14px 0 6px}
+.livehd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.livehd span{font-weight:700;color:var(--tl);font-variant-numeric:tabular-nums}
+.lr{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin-top:10px}
+.lr .lb{position:relative;height:14px;background:var(--bg);border-radius:7px;overflow:hidden}
+.lr .lf{position:absolute;inset:0 auto 0 0;width:0;background:var(--tl);border-radius:7px;transition:width .9s linear}
+.lr.wait .lf{opacity:.55}.lr.ok .lf{background:#1f9d55}.lr.err .lf{background:var(--acc)}
+.lr .ls{grid-column:2/-1;font-size:13.5px;color:var(--mut);font-variant-numeric:tabular-nums}.lr.ok .ls{color:var(--ink)}
+.lr .vb{min-height:36px;padding:4px 12px;font-size:13.5px}
 .auto{background:var(--tlbg);border-radius:16px;padding:6px 16px 16px;margin-top:22px}
 .ans{background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:10px}
 .ans b{color:var(--tl)}.ans.err b{color:var(--acc)}
@@ -172,6 +206,11 @@ h3{font-size:18px;margin:30px 0 4px}
 <section class="view" id="v-res">
   <h2 id="resTitle">Resultados</h2>
   <p class="note" id="resSub"></p>
+  <div id="live" class="live" hidden>
+    <div class="livehd"><h3 style="margin:0">Buscadores en tiempo real</h3><span id="liveCount"></span></div>
+    <div id="liveRows"></div>
+  </div>
+  <p class="note" id="autoTop" aria-live="polite" style="color:var(--tl);font-weight:600"></p>
   <div class="kpi">
     <div><span>Mínimo</span><b id="kLo">—</b></div>
     <div><span>Punto medio</span><b id="kMid">—</b></div>
@@ -181,7 +220,7 @@ h3{font-size:18px;margin:30px 0 4px}
 
   <div class="auto">
     <h3 style="margin-top:6px">Buscar en todas automáticamente</h3>
-    <p class="note">Pregunta a la vez a Perplexity, ChatGPT y Gemini a través de tu servidor. Tarda de 10 a 90 segundos.</p>
+    <p class="note">Al abrir Resultados, la app pregunta sola a Perplexity, ChatGPT y Gemini (solo si el trabajo cambió, para no gastar saldo de más). Tarda de 10 a 90 segundos.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button id="goAll">Buscar en todas</button><button class="ghost" id="cfgBtn" aria-expanded="false">Configurar servidor</button></div>
     <div id="cfg" hidden>
       <label for="wUrl">Dirección del Worker</label><input id="wUrl" placeholder="https://hvac-precios.TU-CUENTA.workers.dev">
@@ -284,6 +323,9 @@ const PARTS=[
  ['crane','Grúa (comercial)',800,1800,'día','qh','Instalación y extras']
 ];
 
+const CX={f:['Fácil',0.85],n:['Normal',1],d:['Difícil',1.35]};
+const REPG=['Piezas agregadas','Eléctrico','Motores y compresor','Serpentines y válvulas','Refrigerante','Drenaje y mantenimiento','Refrigeración comercial'];
+const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AIS=[
  {n:'Perplexity',u:q=>'https://www.perplexity.ai/search?q='+q},
  {n:'ChatGPT',u:q=>'https://chatgpt.com/?hints=search&q='+q},
@@ -292,17 +334,26 @@ const AIS=[
 ];
 
 const KEY='hvacfl-v1';
-let st={qty:1,espN:'',espLo:'',espHi:'',eq:'ac',job:'repl',reg:'C',tons:3,city:'',brand:'',seer:'',rLo:75,rHi:150,hrs:1,techs:1,scLo:75,scHi:200,after:false,parts:{},lang:'es',cmp:{}};
+let st={qty:1,espN:'',espLo:'',espHi:'',eq:'ac',job:'repl',reg:'C',tons:3,city:'',brand:'',seer:'',rLo:75,rHi:150,hrs:1,techs:1,scLo:75,scHi:200,after:false,parts:{},cparts:[],lang:'es',cmp:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+if(!Array.isArray(st.cparts))st.cparts=[];
+const cpRow=c=>[c.id,c.n,+c.lo,+c.hi,'c/u','','Piezas agregadas'];
+st.cparts.forEach(c=>PARTS.unshift(cpRow(c)));
 
 // UI build
 $('#eqList').innerHTML=EQ.map(e=>(e.g?`<div class="eqg">${e.g}</div>`:'')+`<button class="eq" data-id="${e.id}" aria-pressed="false"><b>${e.n}</b><small>${e.d}</small></button>`).join('');
 $('#jobSeg').innerHTML=JOBS.map(j=>`<button data-id="${j[0]}">${j[1]}</button>`).join('');
 $('#regSeg').innerHTML=REG.map(j=>`<button data-id="${j[0]}">${j[1]}</button>`).join('');
 $('#langSeg').innerHTML=[['es','Consulta en español'],['en','Query in English']].map(j=>`<button data-id="${j[0]}">${j[1]}</button>`).join('');
+function buildLists(){
 let g='';
-$('#partList').innerHTML=PARTS.map(p=>{const h=p[6]!==g?`<div class="grp">${p[6]}</div>`:'';g=p[6];return h+`<div class="pt"><input type="checkbox" id="p-${p[0]}" data-p="${p[0]}" aria-label="${p[1]}"><label for="p-${p[0]}" style="margin:0;font-weight:500">${p[1]}<small>${p[2]<1?'$'+p[2].toFixed(2):money(p[2])}–${p[3]<1?'$'+p[3].toFixed(2):money(p[3])} por ${p[4]}</small></label><input type="number" min="0" step="${p[4]==='pie²'?100:1}" value="${p[4]==='lb'?6:p[4]==='pie²'?1500:1}" data-q="${p[0]}" aria-label="Cantidad ${p[1]}"></div>`}).join('');
+$('#partList').innerHTML=PARTS.map(p=>{const h=p[6]!==g?`<div class="grp">${p[6]}</div>`:'';g=p[6];return h+`<div class="pt"><input type="checkbox" id="p-${p[0]}" data-p="${p[0]}" aria-label="${escH(p[1])}"><label for="p-${p[0]}" style="margin:0;font-weight:500">${escH(p[1])}<small>${p[2]<1?'$'+p[2].toFixed(2):money(p[2])}–${p[3]<1?'$'+p[3].toFixed(2):money(p[3])} por ${p[4]}</small></label><input type="number" min="0" step="${p[4]==='pie²'?100:1}" value="${p[4]==='lb'?6:p[4]==='pie²'?1500:1}" data-q="${p[0]}" aria-label="Cantidad ${escH(p[1])}"></div>`}).join('');
+{let gg='';$('#repList').innerHTML=PARTS.filter(x=>REPG.includes(x[6])).map(x=>{const h=x[6]!==gg?`<div class="grp">${x[6]}</div>`:'';gg=x[6];const lb=x[4]==='lb';
+ return h+`<div class="rp" data-id="${x[0]}"><input type="checkbox" id="r-${x[0]}" data-rp="${x[0]}" aria-label="${escH(x[1])}"><label for="r-${x[0]}" style="margin:0;font-weight:500">${escH(x[1])}<small>${money(x[2])}–${money(x[3])} por ${x[4]}</small></label><input type="number" min="1" step="1" value="${lb?6:1}" data-rq="${x[0]}" aria-label="Cantidad ${escH(x[1])}">`+(lb?`<div class="cx note">Refrigerante: se cobra por libra, sin complejidad.</div>`:`<div class="cx" role="group" aria-label="Complejidad">${Object.entries(CX).map(([k,v])=>`<button type="button" data-rc="${x[0]}" data-v="${k}" aria-pressed="false">${v[0]}</button>`).join('')}</div>`)+(x[6]==='Piezas agregadas'?`<button type="button" class="del" data-del="${x[0]}">Quitar pieza</button>`:'')+`<div class="sub" id="rs-${x[0]}"></div></div>`}).join('')}
+PARTS.forEach(p=>{const v=st.parts[p[0]];const c=$('#p-'+p[0]);if(v&&c){c.checked=!!v.on;if(v.q!=null)$(`[data-q="${p[0]}"]`).value=v.q}});
+}
+buildLists();
 $('#aiBtns').innerHTML=AIS.map((a,i)=>`<a class="btn" data-ai="${i}" target="_blank" rel="noopener" href="#">${a.n}</a>`).join('');
 $('#cmp tbody').innerHTML=AIS.map(a=>`<tr><td>${a.n}</td><td><input type="number" data-c="${a.n}" data-k="lo" inputmode="numeric"></td><td><input type="number" data-c="${a.n}" data-k="hi" inputmode="numeric"></td><td><input data-c="${a.n}" data-k="note"></td></tr>`).join('');
 const srcs=new Set([...EQ.map(e=>e.src),...PARTS.map(p=>p[5]),'hg','fixr','cool','indeed']);
@@ -328,13 +379,13 @@ function calc(){
  rows.push(['Visita / diagnóstico',+st.scLo||0,+st.scHi||0]);lo+=+st.scLo||0;hi+=+st.scHi||0;
  if(h>0){const a=h*tech*(+st.rLo||0),b=h*tech*(+st.rHi||0);rows.push([`Mano de obra adicional (${h} h × ${tech} téc.)`,a,b]);lo+=a;hi+=b}
  if(st.after){rows.push(['Recargo fuera de horario',50,150]);lo+=50;hi+=150}
- PARTS.forEach(p=>{const s=st.parts[p[0]];if(s&&s.on){const q=Math.max(0,+s.q||0);if(!q)return;const a=p[2]*q,b=p[3]*q;rows.push([`${p[1]} × ${q} ${p[4]}`,a,b]);lo+=a;hi+=b}});
+ PARTS.forEach(p=>{const s=st.parts[p[0]];if(s&&s.on){const q=Math.max(0,+s.q||0);if(!q)return;const c=p[4]!=='lb'&&s.cx&&CX[s.cx]&&s.cx!=='n'?CX[s.cx]:null,f=c?c[1]:1;const a=p[2]*q*f,b=p[3]*q*f;rows.push([`${p[1]} × ${q} ${p[4]}`+(c?` (${c[0]})`:''),a,b]);lo+=a;hi+=b}});
  return {e,rows,lo,hi};
 }
 
 function prompt(r){
  const e=r.e,job=JOBS.find(j=>j[0]===st.job)[1],reg=REG.find(j=>j[0]===st.reg)[1];
- const parts=PARTS.filter(p=>st.parts[p[0]]&&st.parts[p[0]].on).map(p=>`${p[1]} (${st.parts[p[0]].q} ${p[4]})`);
+ const parts=PARTS.filter(p=>st.parts[p[0]]&&st.parts[p[0]].on).map(p=>{const c=st.parts[p[0]].cx;return `${p[1]} (${st.parts[p[0]].q} ${p[4]}${p[4]!=='lb'&&c&&c!=='n'?', complejidad '+CX[c][0].toLowerCase():''})`});
  const place=st.city?`${st.city}, Florida`:`Florida – ${reg}`;
  const jobEn={inst:'new installation',repl:'replacement',rep:'repair',mant:'maintenance',duct:'air duct cleaning (whole system)'}[st.job];
  if(st.lang==='en')return `Search current 2026 prices for an HVAC job in ${place}, USA.
@@ -347,9 +398,22 @@ Tipo de trabajo: ${job}.
 ${parts.length?'Piezas y materiales: '+parts.join(', ')+'.\n':''}Dame en USD: 1) rango de precio instalado (mínimo/promedio/máximo), 2) tarifa de mano de obra por hora y horas estimadas, 3) precio de cada pieza o material, 4) permisos y costos extra. Cita las páginas web (HomeAdvisor, Angi, Fixr, HomeGuide, contratistas locales de Florida, distribuidores) con enlace y fecha. Responde con una tabla corta.`;
 }
 
+function syncRep(){
+ $('#repBox').hidden=st.job!=='rep';
+ let t=[0,0];
+ PARTS.forEach(p=>{const row=document.querySelector(`.rp[data-id="${p[0]}"]`);if(!row)return;const s=st.parts[p[0]]||{};
+  $('#r-'+p[0]).checked=!!s.on;const qi=row.querySelector('[data-rq]');if(s.q!=null&&document.activeElement!==qi)qi.value=s.q;
+  const cx=s.cx||'n';row.querySelectorAll('[data-rc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cx));
+  const sub=$('#rs-'+p[0]);
+  if(s.on){const q=Math.max(0,+s.q||0),f=p[4]==='lb'?1:CX[cx][1];const a=p[2]*q*f,b=p[3]*q*f;t[0]+=a;t[1]+=b;sub.textContent=`Subtotal: ${money(a)} – ${money(b)}`}else sub.textContent='';
+ });
+ $('#repTot').textContent=t[1]?`${money(t[0])} – ${money(t[1])}`:'$0';
+}
+function setPart(id,ch){st.parts[id]=Object.assign({on:false,q:$(`[data-q="${id}"]`).value},st.parts[id]||{},ch);$('#p-'+id).checked=!!st.parts[id].on;$(`[data-q="${id}"]`).value=st.parts[id].q;render()}
 function render(){
  document.querySelectorAll('.eq').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===st.eq));
  $('#espBox').classList.toggle('on',st.eq==='esp');
+ syncRep();
  document.querySelectorAll('#jobSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===st.job));
  document.querySelectorAll('#regSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===st.reg));
  document.querySelectorAll('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===st.lang));
@@ -370,7 +434,7 @@ function bars(r){
  const list=[['Referencia',r.lo,r.hi,1]];
  AIS.forEach(a=>{const c=st.cmp[a.n];if(c&&+c.lo>0&&+c.hi>0)list.push([a.n,+c.lo,+c.hi,0])});
  const max=Math.max(...list.map(x=>x[2]))*1.05||1;
- $('#bars').innerHTML=list.map(x=>`<div class="bar"><span>${x[0]}</span><div class="track"><div class="fill${x[3]?' r':''}" style="left:${x[1]/max*100}%;width:${Math.max(1,(x[2]-x[1])/max*100)}%"></div><em>${money(x[1])}–${money(x[2])}</em></div></div>`).join('');
+ $('#bars').innerHTML=list.map(x=>`<div class="bar"><span>${x[0]}</span><div class="track"><div class="fill${x[3]?' r':''}" style="left:${x[1]/max*100}%;width:${Math.max(1,(x[2]-x[1])/max*100)}%"></div></div><em>${money(x[1])}–${money(x[2])}</em></div>`).join('');
  const ai=list.filter(x=>!x[3]);
  $('#consensus').textContent=ai.length?`Promedio de ${ai.length} buscador${ai.length>1?'es':''}: ${money(ai.reduce((s,x)=>s+x[1],0)/ai.length)} – ${money(ai.reduce((s,x)=>s+x[2],0)/ai.length)}. Referencia: ${money(r.lo)} – ${money(r.hi)}.`:'Aún no hay rangos de IA anotados.';
  const mids=list.map(x=>[x[0],(x[1]+x[2])/2]).filter(x=>x[1]>0);
@@ -398,12 +462,28 @@ function extract(t){
 
 // events
 $('#eqList').addEventListener('click',ev=>{const b=ev.target.closest('.eq');if(!b)return;st.eq=b.dataset.id;if(['vrf','rtu','split_c'].includes(st.eq)&&+st.tons<5){st.tons=10;$('#tons').value=10}render()});
-$('#jobSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;st.job=b.dataset.id;if(st.job==='duct'){st.parts.dclean={on:true,q:st.parts.dclean&&st.parts.dclean.q||1};$('#p-dclean').checked=true;$('[data-q="dclean"]').value=st.parts.dclean.q;st.hrs=0;$('#hrs').value=0}else if(st.job==='inst'||st.job==='repl'){st.hrs=0;$('#hrs').value=0}else if(+st.hrs===0){st.hrs=1;$('#hrs').value=1}render()});
+$('#jobSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;st.job=b.dataset.id;if(st.job==='duct'){st.parts.dclean={on:true,q:st.parts.dclean&&st.parts.dclean.q||1};$('#p-dclean').checked=true;$('[data-q="dclean"]').value=st.parts.dclean.q;st.hrs=0;$('#hrs').value=0}else if(st.job==='inst'||st.job==='repl'){st.hrs=0;$('#hrs').value=0}else if(+st.hrs===0){st.hrs=1;$('#hrs').value=1}render();if(st.job==='rep')$('#repBox').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#regSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){st.reg=b.dataset.id;render()}});
 $('#langSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){st.lang=b.dataset.id;render()}});
 ['tons','city','brand','seer','rLo','rHi','hrs','techs','scLo','scHi','qty','espN','espLo','espHi'].forEach(k=>$('#'+k).addEventListener('input',e=>{st[k]=e.target.value;render()}));
 $('#after').addEventListener('change',e=>{st.after=e.target.checked;render()});
-$('#partList').addEventListener('input',e=>{const id=e.target.dataset.p||e.target.dataset.q;if(!id)return;st.parts[id]={on:$('#p-'+id).checked,q:$(`[data-q="${id}"]`).value};render()});
+$('#partList').addEventListener('input',e=>{const id=e.target.dataset.p||e.target.dataset.q;if(!id)return;st.parts[id]=Object.assign({},st.parts[id]||{},{on:$('#p-'+id).checked,q:$(`[data-q="${id}"]`).value});render()});
+$('#repList').addEventListener('input',e=>{const t=e.target;if(t.dataset.rp)setPart(t.dataset.rp,{on:t.checked});else if(t.dataset.rq)setPart(t.dataset.rq,{q:t.value,on:true})});
+let npCx='n';
+$('#addPBtn').addEventListener('click',()=>{const b=$('#addP');b.hidden=!b.hidden;$('#addPBtn').setAttribute('aria-expanded',!b.hidden);if(!b.hidden)$('#npN').focus()});
+$('#npCx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;npCx=b.dataset.v;$('#npCx').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#npSave').addEventListener('click',()=>{
+ const n=$('#npN').value.trim().slice(0,80),lo=+$('#npLo').value,hi=$('#npHi').value===''?lo:+$('#npHi').value,q=Math.max(1,Math.round(+$('#npQ').value||1));
+ if(!n){$('#npMsg').textContent='Escribe el nombre de la pieza.';return}
+ if(!(lo>0)){$('#npMsg').textContent='Escribe el precio mínimo.';return}
+ if(hi<lo){$('#npMsg').textContent='El máximo no puede ser menor que el mínimo.';return}
+ const c={id:'c'+Date.now().toString(36),n,lo,hi};st.cparts.push(c);PARTS.unshift(cpRow(c));
+ st.parts[c.id]={on:true,q,cx:npCx};buildLists();render();
+ $('#npN').value='';$('#npLo').value='';$('#npHi').value='';$('#npQ').value=1;
+ $('#npMsg').textContent=`Agregada: ${n}. Ya está marcada y sumada al total.`;
+});
+$('#repList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del;st.cparts=st.cparts.filter(c=>c.id!==id);const k=PARTS.findIndex(x=>x[0]===id);if(k>=0)PARTS.splice(k,1);delete st.parts[id];buildLists();render();return}});
+$('#repList').addEventListener('click',e=>{const b=e.target.closest('[data-rc]');if(b)setPart(b.dataset.rc,{cx:b.dataset.v,on:true})});
 $('#cmp').addEventListener('input',e=>{const i=e.target;if(!i.dataset.c)return;(st.cmp[i.dataset.c]=st.cmp[i.dataset.c]||{})[i.dataset.k]=i.value;bars(calc());save()});
 $('#pasteAi').innerHTML=AIS.map(a=>`<option>${a.n}</option>`).join('');
 $('#pasteGo').addEventListener('click',()=>{const ai=$('#pasteAi').value,x=extract($('#pasteTx').value);
@@ -417,41 +497,66 @@ const saveW=()=>{W.url=$('#wUrl').value.trim().replace(/\/$/,'');W.pin=$('#wPin'
 $('#wUrl').addEventListener('input',saveW);$('#wPin').addEventListener('input',saveW);
 $('#cfgBtn').addEventListener('click',()=>{const c=$('#cfg');c.hidden=!c.hidden;$('#cfgBtn').setAttribute('aria-expanded',!c.hidden)});
 let busy=false;
-$('#goAll').addEventListener('click',async()=>{
+let lastQ='';try{lastQ=localStorage.getItem('hvacfl-lastq')||''}catch(e){}
+const say=t=>{$('#allMsg').textContent=t;$('#autoTop').textContent=t};
+function autoRun(){
+ const q=$('#prompt').value;if(busy||q.length<20)return;
+ if(!/^https:\/\//.test(W.url)||!W.pin){say('Para buscar solo al abrir Resultados, configura el servidor más abajo.');return}
+ if(q===lastQ){say('Este trabajo ya se buscó. Para repetir, toca "Buscar en todas".');return}
+ runAll();
+}
+$('#goAll').addEventListener('click',()=>runAll());
+const AUTO=['Perplexity','ChatGPT','Gemini'];
+function liveRow(ai){return document.querySelector(`.lr[data-ai="${ai}"]`)}
+function setLive(ai,cls,txt,w,btn){const row=liveRow(ai);if(!row)return;row.className='lr '+cls;row.querySelector('.ls').textContent=txt;if(w!=null)row.querySelector('.lf').style.width=w+'%';row.querySelector('.vb').hidden=!btn}
+async function runAll(){
  if(busy)return;saveW();
- if(!/^https:\/\//.test(W.url)||!W.pin){$('#cfg').hidden=false;$('#allMsg').textContent='Primero escribe la dirección del Worker y el PIN.';return}
+ if(!/^https:\/\//.test(W.url)||!W.pin){$('#cfg').hidden=false;say('Primero escribe la dirección del Worker y el PIN.');return}
  busy=true;$('#goAll').disabled=true;const out=$('#allOut');out.textContent='';
- let sec=0;const tick=setInterval(()=>{sec++;$('#allMsg').textContent=`Buscando en Perplexity, ChatGPT y Gemini… ${sec} s`},1000);
- try{
-  const res=await fetch(W.url,{method:'POST',headers:{'Content-Type':'application/json','X-App-Pin':W.pin},body:JSON.stringify({prompt:$('#prompt').value})});
-  const d=await res.json().catch(()=>({}));
-  if(!res.ok)throw new Error(d.error||('Error '+res.status));
-  let n=0;
-  const RES=(d.results||[]).filter(x=>AIS.some(a=>a.n===x.ai));
-  RES.forEach(x=>{
-   const box=document.createElement('div');box.className='ans'+(x.ok?'':' err');
-   const h=document.createElement('b');box.appendChild(h);
-   if(x.ok){
-    const v=extract(x.text||'');
-    if(v){st.cmp[x.ai]=Object.assign(st.cmp[x.ai]||{},{lo:Math.round(v[0]),hi:Math.round(v[1]),note:'Automático'});n++;
-     document.querySelectorAll(`#cmp input[data-c="${x.ai}"]`).forEach(i=>{i.value=st.cmp[x.ai][i.dataset.k]??''})}
-    h.textContent=`${x.ai}: `+(v?`${money(v[0])} – ${money(v[1])}`:'sin precio claro');
-    const det=document.createElement('details'),sm=document.createElement('summary'),pre=document.createElement('pre');
-    sm.textContent='Ver respuesta completa';pre.textContent=x.text||'';det.append(sm,pre);box.appendChild(det);
-   }else{h.textContent=`${x.ai}: no respondió`;const p=document.createElement('p');p.className='note';p.textContent=x.error||'';box.appendChild(p)}
-   out.appendChild(box)});
-  bars(calc());save();
-  $('#allMsg').textContent=`Listo en ${sec} s. ${n} de ${RES.length} buscadores dieron precio. El valor final ya se actualizó.`;
- }catch(e){$('#allMsg').textContent='No se pudo buscar: '+e.message+'. Revisa la dirección, el PIN y que la app esté en tu GitHub Pages.'}
- finally{clearInterval(tick);busy=false;$('#goAll').disabled=false}
-});
+ const q=$('#prompt').value,t0=Date.now(),shown={},endAt={};let n=0,ok=0;
+ $('#liveRows').innerHTML=AUTO.map(a=>`<div class="lr wait" data-ai="${a}"><b>${a}</b><div class="lb"><div class="lf"></div></div><button type="button" class="ghost vb" data-ver="${a}" hidden>Ver</button><div class="ls">Buscando… 0 s</div></div>`).join('');
+ $('#live').hidden=false;
+ const count=()=>{const d=Object.keys(shown).length;$('#liveCount').textContent=`${d} de ${AUTO.length} listos`};count();
+ say('Buscando en Perplexity, ChatGPT y Gemini… puedes ver cada uno en cuanto termine.');
+ const tick=setInterval(()=>{const sec=Math.round((Date.now()-t0)/1000);AUTO.forEach(a=>{if(!shown[a])setLive(a,'wait',`Buscando… ${sec} s`,Math.round(92*(1-Math.exp(-sec/22))))})},1000);
+ const show1=x=>{
+  if(shown[x.ai]||!AUTO.includes(x.ai))return;shown[x.ai]=1;const sec=Math.round((Date.now()-t0)/1000);
+  const box=document.createElement('div');box.className='ans'+(x.ok?'':' err');box.id='ans-'+x.ai;
+  const h=document.createElement('b');box.appendChild(h);
+  if(x.ok){
+   const v=extract(x.text||'');
+   if(v){st.cmp[x.ai]=Object.assign(st.cmp[x.ai]||{},{lo:Math.round(v[0]),hi:Math.round(v[1]),note:'Automático'});n++;
+    document.querySelectorAll(`#cmp input[data-c="${x.ai}"]`).forEach(i=>{i.value=st.cmp[x.ai][i.dataset.k]??''})}
+   ok++;h.textContent=`${x.ai}: `+(v?`${money(v[0])} – ${money(v[1])}`:'sin precio claro');
+   const det=document.createElement('details'),sm=document.createElement('summary'),pre=document.createElement('pre');
+   sm.textContent='Ver respuesta completa';pre.textContent=x.text||'';det.append(sm,pre);box.appendChild(det);
+   setLive(x.ai,'ok',`Listo en ${sec} s · `+(v?`${money(v[0])} – ${money(v[1])}`:'sin precio claro'),100,true);
+  }else{h.textContent=`${x.ai}: no respondió`;const p=document.createElement('p');p.className='note';p.textContent=x.error||'';box.appendChild(p);
+   setLive(x.ai,'err',`Error a los ${sec} s: `+String(x.error||'').slice(0,90),100,true)}
+  out.appendChild(box);bars(calc());save();count();
+ };
+ await Promise.all(AUTO.map(async ai=>{
+  try{
+   const res=await fetch(W.url,{method:'POST',headers:{'Content-Type':'application/json','X-App-Pin':W.pin},body:JSON.stringify({prompt:q,only:ai})});
+   const d=await res.json().catch(()=>({}));
+   if(!res.ok)throw new Error(d.error||('Error '+res.status));
+   (d.results||[]).forEach(show1);
+   if(!shown[ai])show1({ai,ok:false,error:'Sin respuesta'});
+  }catch(e){show1({ai,ok:false,error:e.message})}
+ }));
+ clearInterval(tick);busy=false;$('#goAll').disabled=false;
+ if(ok){lastQ=q;try{localStorage.setItem('hvacfl-lastq',lastQ)}catch(e){}}
+ const sec=Math.round((Date.now()-t0)/1000);
+ say(ok?`Listo en ${sec} s. ${n} de ${AUTO.length} buscadores dieron precio. El valor final ya se actualizó.`:'No se pudo buscar. Revisa la dirección, el PIN y que la app esté en tu GitHub Pages.');
+}
+$('#liveRows').addEventListener('click',e=>{const b=e.target.closest('[data-ver]');if(!b)return;const c=document.getElementById('ans-'+b.dataset.ver);if(!c)return;const d=c.querySelector('details');if(d)d.open=true;c.scrollIntoView({behavior:'smooth',block:'start'})});
 $('#clearCmp').addEventListener('click',()=>{st.cmp={};document.querySelectorAll('#cmp input').forEach(i=>i.value='');render()});
 const copy=async()=>{try{await navigator.clipboard.writeText($('#prompt').value);$('#copyMsg').textContent='Consulta copiada.';return true}catch(e){$('#prompt').select();$('#copyMsg').textContent='Selecciona el texto y cópialo manualmente.';return false}};
 $('#copyP').addEventListener('click',copy);
 $('#aiBtns').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(a&&AIS[+a.dataset.ai].copy){copy();$('#copyMsg').textContent='Consulta copiada: pégala en Gemini.'}});
 $('#prompt').addEventListener('input',e=>{const q=encodeURIComponent(e.target.value);document.querySelectorAll('[data-ai]').forEach(a=>{a.href=AIS[+a.dataset.ai].u(q)})});
 const views=['equipos','mano','mat','res'];
-function show(v){if(!views.includes(v))v='equipos';views.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);$('#t-'+x).setAttribute('aria-selected',x===v)});window.scrollTo({top:0})}
+function show(v){if(!views.includes(v))v='equipos';views.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);$('#t-'+x).setAttribute('aria-selected',x===v)});window.scrollTo({top:0});if(v==='res')setTimeout(autoRun,60)}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v}});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1));
