@@ -71,7 +71,7 @@ section.view.on{display:block}
 .addp{background:var(--bg);border-radius:12px;padding:4px 14px 14px;margin-top:10px}
 .rp .del{grid-column:2/-1;justify-self:start;min-height:36px;padding:4px 12px;font-size:13.5px;background:transparent;color:var(--acc);border-color:var(--acc)}
 #repBox{background:var(--tlbg);border-radius:16px;padding:14px 16px;margin-top:20px}
-.rephd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rephd b{font-family:"Libre Caslon Text",serif;font-size:28px;font-weight:400;color:var(--tl)}
+.rephd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px}.rephd b{white-space:nowrap;font-family:"Libre Caslon Text",serif;font-size:28px;font-weight:400;color:var(--tl)}
 .rp{display:grid;grid-template-columns:auto minmax(0,1fr) 76px;gap:8px 12px;align-items:center;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}
 .rp input[type=checkbox]{width:24px;height:24px;min-height:0}.rp input[type=number]{min-height:42px;padding:6px;text-align:center}
 .rp small{display:block;color:var(--mut);font-size:13px}.rp .cx{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px}
@@ -105,7 +105,7 @@ section.view.on{display:block}
     <div><label for="seer">Eficiencia / refrigerante (opcional)</label><input id="seer" placeholder="Ej. 15.2 SEER2, R-454B"></div>
   </div>
   <div id="repBox" hidden>
-    <div class="rephd"><h3 style="margin:0">Piezas a reparar</h3><b id="repTot">$0</b></div>
+    <div class="rephd"><h3 style="margin:0">Mano de obra de piezas a reparar</h3><b id="repTot">$0</b></div>
     <p class="note">Marca cada pieza, pon la cantidad y la complejidad del trabajo. Fácil ×0.85: acceso libre, cambio directo. Normal ×1.00: lo típico. Difícil ×1.35: techo, ático, espacio reducido, soldadura o equipo comercial. Los multiplicadores son una aproximación de la app sobre el precio instalado (pieza + mano de obra).</p>
     <button class="ghost" id="addPBtn" aria-expanded="false" style="margin-top:8px">+ Agregar piezas</button>
     <div id="addP" class="addp" hidden>
@@ -167,7 +167,10 @@ section.view.on{display:block}
 <style>
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:16px 0}
 .kpi div{border-top:3px solid var(--tl);padding-top:8px}
-.kpi b{display:block;font-family:"Libre Caslon Text",serif;font-size:28px;font-weight:400;font-variant-numeric:tabular-nums}
+.kpi b{display:block;font-family:"Libre Caslon Text",serif;font-size:clamp(20px,4.6vw,26px);font-weight:400;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi div.tot{border-top-color:var(--acc)}.kpi small{display:block;font-size:13px;color:var(--mut)}
+tr.gh td{font-weight:700;color:var(--tl);background:var(--card)}tr.gt td{font-weight:700;border-top:2px solid var(--ink)}
+.fsplit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:4px 0 12px}.fsplit div{background:rgba(255,255,255,.14);border-radius:10px;padding:8px 12px}.fsplit span{font-size:13px;opacity:.9;display:block}.fsplit b{font-size:22px;font-family:"Libre Caslon Text",serif;font-weight:400;margin:0;display:block}
 .kpi span{font-size:13px;color:var(--mut)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
@@ -181,6 +184,9 @@ td.n,th.n{text-align:right}
 .fill{position:absolute;top:0;bottom:0;background:var(--tl);border-radius:6px;opacity:.85}
 .fill.r{background:var(--acc)}
 .bar em{font-style:normal;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}
+.cc{background:var(--card);border-radius:14px;padding:12px 14px}.cc>b{font-size:17px;color:var(--tl)}
+.ccg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}.ccg label{font-size:13px;font-weight:600;margin:8px 0 0;color:var(--mut)}.ccg input{margin-top:4px;min-height:42px;padding:6px 10px}.ccg .wide{grid-column:1/-1}
 .cmp input{min-height:40px;padding:6px 8px;font-size:16px}
 h3{font-size:18px;margin:30px 0 4px}
 [hidden]{display:none!important}
@@ -212,11 +218,8 @@ h3{font-size:18px;margin:30px 0 4px}
     <div id="liveRows"></div>
   </div>
   <p class="note" id="autoTop" aria-live="polite" style="color:var(--tl);font-weight:600"></p>
-  <div class="kpi">
-    <div><span>Mínimo</span><b id="kLo">—</b></div>
-    <div><span>Punto medio</span><b id="kMid">—</b></div>
-    <div><span>Máximo</span><b id="kHi">—</b></div>
-  </div>
+  <div class="kpi" id="kpis"></div>
+  <p class="note" id="kpiNote"></p>
   <table class="stack" id="brk"><thead><tr><th>Concepto</th><th class="n">Mínimo</th><th class="n">Máximo</th></tr></thead><tbody></tbody></table>
 
   <div class="auto">
@@ -247,7 +250,7 @@ h3{font-size:18px;margin:30px 0 4px}
     <textarea class="prompt" id="pasteTx" style="min-height:120px;margin-top:8px" placeholder="Pega aquí lo que respondió el buscador. La app busca los rangos de precio ($X – $Y) y toma el del total."></textarea>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button id="pasteGo">Extraer precio total</button><span class="note" id="pasteMsg" aria-live="polite"></span></div>
   </div>
-  <table class="cmp stack" id="cmp"><thead><tr><th>Buscador</th><th>Mínimo ($)</th><th>Máximo ($)</th><th>Nota / fuente</th></tr></thead><tbody></tbody></table>
+  <div id="cmp" class="cmpg"></div>
   <div class="bars" id="bars"></div>
   <p class="note" id="consensus"></p>
   <button class="ghost" id="clearCmp" style="margin-top:8px">Borrar comparación</button>
@@ -256,6 +259,7 @@ h3{font-size:18px;margin:30px 0 4px}
     <span>Estimación final — valor total único</span>
     <b id="finalV">—</b>
     <p id="finalTx"></p>
+    <div class="fsplit" id="finalSplit"></div>
     <div class="srcrow" id="finalRows"></div>
   </div>
 
@@ -339,6 +343,7 @@ let st={qty:1,espN:'',espLo:'',espHi:'',eq:'ac',job:'repl',reg:'C',tons:3,city:'
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 if(!Array.isArray(st.cparts))st.cparts=[];
+if(!st.v2){if(st.job!=='duct'&&st.parts.dclean&&st.parts.dclean.on)st.parts.dclean.on=false;st.v2=1}
 const cpRow=c=>[c.id,c.n,+c.lo,+c.hi,'c/u','','Piezas agregadas'];
 st.cparts.forEach(c=>PARTS.unshift(cpRow(c)));
 
@@ -356,7 +361,12 @@ PARTS.forEach(p=>{const v=st.parts[p[0]];const c=$('#p-'+p[0]);if(v&&c){c.checke
 }
 buildLists();
 $('#aiBtns').innerHTML=AIS.map((a,i)=>`<a class="btn" data-ai="${i}" target="_blank" rel="noopener" href="#">${a.n}</a>`).join('');
-$('#cmp tbody').innerHTML=AIS.map(a=>`<tr><td>${a.n}</td><td><input type="number" data-c="${a.n}" data-k="lo" inputmode="numeric"></td><td><input type="number" data-c="${a.n}" data-k="hi" inputmode="numeric"></td><td><input data-c="${a.n}" data-k="note"></td></tr>`).join('');
+$('#cmp').innerHTML=AIS.map(a=>`<div class="cc"><b>${a.n}</b><div class="ccg">
+ <label>Total mínimo ($)<input type="number" data-c="${a.n}" data-k="lo" inputmode="numeric"></label>
+ <label>Total máximo ($)<input type="number" data-c="${a.n}" data-k="hi" inputmode="numeric"></label>
+ <label>Mano de obra ($)<input data-c="${a.n}" data-k="lab" placeholder="mín – máx" inputmode="numeric"></label>
+ <label>Materiales ($)<input data-c="${a.n}" data-k="mat" placeholder="mín – máx" inputmode="numeric"></label>
+ <label class="wide">Nota / fuente<input data-c="${a.n}" data-k="note"></label></div></div>`).join('');
 const srcs=new Set([...EQ.map(e=>e.src),...PARTS.map(p=>p[5]),'hg','fixr','cool','indeed']);
 $('#srcList').innerHTML=[...srcs].filter(k=>S[k]).map(k=>`<li><a href="${S[k][1]}" target="_blank" rel="noopener">${S[k][0]}</a></li>`).join('');
 
@@ -364,7 +374,9 @@ $('#srcList').innerHTML=[...srcs].filter(k=>S[k]).map(k=>`<li><a href="${S[k][1]
 ['tons','city','brand','seer','rLo','rHi','hrs','techs','scLo','scHi','qty','espN','espLo','espHi'].forEach(k=>{$('#'+k).value=st[k]});
 $('#after').checked=st.after;
 PARTS.forEach(p=>{const s=st.parts[p[0]];if(s){$('#p-'+p[0]).checked=!!s.on;$(`[data-q="${p[0]}"]`).value=s.q}});
-document.querySelectorAll('#cmp input').forEach(i=>{const c=st.cmp[i.dataset.c];if(c&&c[i.dataset.k]!=null)i.value=c[i.dataset.k]});
+const fmtR=v=>Array.isArray(v)?`${v[0].toLocaleString('en-US')} – ${v[1].toLocaleString('en-US')}`:(v??'');
+function fillCmp(){document.querySelectorAll('#cmp input').forEach(i=>{if(document.activeElement===i)return;const c=st.cmp[i.dataset.c]||{};const v=c[i.dataset.k];i.value=(i.dataset.k==='lab'||i.dataset.k==='mat')?fmtR(v):(v??'')})}
+fillCmp();
 
 const eqName=e=>e.custom&&st.espN?st.espN:e.n;
 function calc(){
@@ -374,14 +386,15 @@ function calc(){
   const ri=e.r.length>1?{N:0,C:1,S:2}[st.reg]:0;let [a,b]=e.custom?[+st.espLo||0,+st.espHi||0]:e.r[ri];
   if(e.per){a*=t;b*=t}else if(e.sc){const f=0.75+t/12;a*=f;b*=f}
   const q=Math.max(1,Math.round(+st.qty||1));a*=q;b*=q;
-  rows.push([eqName(e)+(q>1?` × ${q}`:'')+(e.per?` (${t} t × ${money(e.r[0][0])}–${money(e.r[0][1])}/t)`:e.sc?` (${t} t)`:''),a,b]);lo+=a;hi+=b;
+  rows.push([eqName(e)+(q>1?` × ${q}`:'')+(e.per?` (${t} t × ${money(e.r[0][0])}–${money(e.r[0][1])}/t)`:e.sc?` (${t} t)`:''),a,b,'eq']);lo+=a;hi+=b;
  }
  const tech=Math.max(1,+st.techs||1),h=Math.max(0,+st.hrs||0);
- rows.push(['Visita / diagnóstico',+st.scLo||0,+st.scHi||0]);lo+=+st.scLo||0;hi+=+st.scHi||0;
- if(h>0){const a=h*tech*(+st.rLo||0),b=h*tech*(+st.rHi||0);rows.push([`Mano de obra adicional (${h} h × ${tech} téc.)`,a,b]);lo+=a;hi+=b}
- if(st.after){rows.push(['Recargo fuera de horario',50,150]);lo+=50;hi+=150}
- PARTS.forEach(p=>{const s=st.parts[p[0]];if(s&&s.on){const q=Math.max(0,+s.q||0);if(!q)return;const c=p[4]!=='lb'&&s.cx&&CX[s.cx]&&s.cx!=='n'?CX[s.cx]:null,f=c?c[1]:1;const a=p[2]*q*f,b=p[3]*q*f;rows.push([`${p[1]} × ${q} ${p[4]}`+(c?` (${c[0]})`:''),a,b]);lo+=a;hi+=b}});
- return {e,rows,lo,hi};
+ rows.push(['Visita / diagnóstico',+st.scLo||0,+st.scHi||0,'mo']);lo+=+st.scLo||0;hi+=+st.scHi||0;
+ if(h>0){const a=h*tech*(+st.rLo||0),b=h*tech*(+st.rHi||0);rows.push([`Mano de obra adicional (${h} h × ${tech} téc.)`,a,b,'mo']);lo+=a;hi+=b}
+ if(st.after){rows.push(['Recargo fuera de horario',50,150,'mo']);lo+=50;hi+=150}
+ PARTS.forEach(p=>{const s=st.parts[p[0]];if(s&&s.on){const q=Math.max(0,+s.q||0);if(!q)return;const c=p[4]!=='lb'&&s.cx&&CX[s.cx]&&s.cx!=='n'?CX[s.cx]:null,f=c?c[1]:1;const a=p[2]*q*f,b=p[3]*q*f;rows.push([`${p[1]} × ${q} ${p[4]}`+(c?` (${c[0]})`:''),a,b,'mat']);lo+=a;hi+=b}});
+ const cat={eq:[0,0],mo:[0,0],mat:[0,0]};rows.forEach(x=>{cat[x[3]][0]+=x[1];cat[x[3]][1]+=x[2]});
+ return {e,rows,lo,hi,cat};
 }
 
 function prompt(r){
@@ -392,11 +405,17 @@ function prompt(r){
  if(st.lang==='en')return `Search current 2026 prices for an HVAC job in ${place}, USA.
 Equipment: ${eqName(e)}${e.custom?'':' ('+e.d+')'}${+st.qty>1?', quantity '+st.qty:''}${e.u?'':', '+st.tons+' tons'}${st.brand?', '+st.brand:''}${st.seer?', '+st.seer:''}.
 Job type: ${jobEn}.
-${parts.length?'Parts and materials needed: '+parts.join(', ')+'.\n':''}${st.job==='inst'||st.job==='repl'?'':'IMPORTANT: this is a '+jobEn.toUpperCase()+' job, NOT a new system. Price ONLY the listed parts/services plus labor; do not quote a full system replacement.'+(e.per?' The equipment is commercial ('+eqName(e)+'): use commercial part prices.':'')+'\n'}Give me in USD: 1) ${st.job==='inst'||st.job==='repl'?'installed price range':'total job cost (parts + labor)'} (low/average/high), 2) labor rate per hour and estimated labor hours, 3) price of each part/material, 4) permit and extra costs. Cite the websites (HomeAdvisor, Angi, Fixr, HomeGuide, local Florida contractors, supply houses) with links and dates. Answer with a short table.`;
+${parts.length?'Parts and materials needed: '+parts.join(', ')+'.\n':''}${st.job==='inst'||st.job==='repl'?'':'IMPORTANT: this is a '+jobEn.toUpperCase()+' job, NOT a new system. Price ONLY the listed parts/services plus labor; do not quote a full system replacement.'+(e.per?' The equipment is commercial ('+eqName(e)+'): use commercial part prices.':'')+'\n'}Give me in USD: 1) ${st.job==='inst'||st.job==='repl'?'installed price range':'total job cost (parts + labor)'} (low/average/high), 2) labor rate per hour and estimated labor hours, 3) price of each part/material, 4) permit and extra costs. Cite the websites (HomeAdvisor, Angi, Fixr, HomeGuide, local Florida contractors, supply houses) with links and dates. Answer with a short table.
+At the end also write these two lines (numbers only, in dollars):
+LABOR: $MIN - $MAX
+MATERIALS: $MIN - $MAX${st.job==='inst'||st.job==='repl'?' (including the equipment)':''}`;
  return `Busca precios actuales (2026) de un trabajo de HVAC en ${place}, Estados Unidos.
 Equipo: ${eqName(e)}${e.custom?'':' ('+e.d+')'}${+st.qty>1?', cantidad '+st.qty:''}${e.u?'':', '+st.tons+' toneladas'}${st.brand?', '+st.brand:''}${st.seer?', '+st.seer:''}.
 Tipo de trabajo: ${job}.
-${parts.length?'Piezas y materiales: '+parts.join(', ')+'.\n':''}${st.job==='inst'||st.job==='repl'?'':'IMPORTANTE: es un trabajo de '+job.toUpperCase()+', NO un equipo nuevo. Cotiza SOLO las piezas o servicios indicados más la mano de obra; no des el precio de reemplazar el sistema completo.'+(e.per?' El equipo es comercial ('+eqName(e)+'): usa precios de piezas comerciales.':'')+'\n'}Dame en USD: 1) ${st.job==='inst'||st.job==='repl'?'rango de precio instalado':'costo total del trabajo (piezas + mano de obra)'} (mínimo/promedio/máximo), 2) tarifa de mano de obra por hora y horas estimadas, 3) precio de cada pieza o material, 4) permisos y costos extra. Cita las páginas web (HomeAdvisor, Angi, Fixr, HomeGuide, contratistas locales de Florida, distribuidores) con enlace y fecha. Responde con una tabla corta.`;
+${parts.length?'Piezas y materiales: '+parts.join(', ')+'.\n':''}${st.job==='inst'||st.job==='repl'?'':'IMPORTANTE: es un trabajo de '+job.toUpperCase()+', NO un equipo nuevo. Cotiza SOLO las piezas o servicios indicados más la mano de obra; no des el precio de reemplazar el sistema completo.'+(e.per?' El equipo es comercial ('+eqName(e)+'): usa precios de piezas comerciales.':'')+'\n'}Dame en USD: 1) ${st.job==='inst'||st.job==='repl'?'rango de precio instalado':'costo total del trabajo (piezas + mano de obra)'} (mínimo/promedio/máximo), 2) tarifa de mano de obra por hora y horas estimadas, 3) precio de cada pieza o material, 4) permisos y costos extra. Cita las páginas web (HomeAdvisor, Angi, Fixr, HomeGuide, contratistas locales de Florida, distribuidores) con enlace y fecha. Responde con una tabla corta.
+Al final escribe también estas dos líneas (solo números, en dólares):
+MANO DE OBRA: $MINIMO - $MAXIMO
+MATERIALES: $MINIMO - $MAXIMO${st.job==='inst'||st.job==='repl'?' (incluye el equipo)':''}`;
 }
 
 function syncRep(){
@@ -421,11 +440,16 @@ function render(){
  const r=calc();
  $('#hdrTotal').textContent=`${money(r.lo)} – ${money(r.hi)}`;
  $('#hdrSub').textContent=`${eqName(r.e)} · ${JOBS.find(j=>j[0]===st.job)[1]} · ${r.e.u?'':st.tons+' t'}`;
- $('#kLo').textContent=money(r.lo);$('#kHi').textContent=money(r.hi);$('#kMid').textContent=money((r.lo+r.hi)/2);
  $('#resTitle').textContent=`${eqName(r.e)}: ${money(r.lo)} a ${money(r.hi)}`;
  $('#resSub').textContent=`${JOBS.find(j=>j[0]===st.job)[1]} en ${st.city||REG.find(j=>j[0]===st.reg)[1]}, Florida. Referencia de guías de costos 2026.`;
+ const rg=(a,b)=>`${money(a)} – ${money(b)}`;
+ const K=[['tot','Total',[r.lo,r.hi],''],['mo','Mano de obra',r.cat.mo,'Visita, horas y recargos'],['mat','Materiales y piezas',r.cat.mat,'Piezas con su instalación'],['eq','Equipo instalado',r.cat.eq,'Equipo + instalación']].filter(k=>k[0]==='tot'||k[2][1]>0);
+ $('#kpis').innerHTML=K.map(k=>`<div class="${k[0]==='tot'?'tot':''}"><span>${k[1]}</span><b>${rg(k[2][0],k[2][1])}</b>${k[3]?`<small>${k[3]}</small>`:''}</div>`).join('');
+ $('#kpiNote').textContent=r.cat.mat[1]>0?'Las piezas usan precio instalado (pieza + su mano de obra), como lo publican las guías de costos. Las horas extra y la visita van en Mano de obra.':'';
  const tb=$('#brk tbody');tb.textContent='';
- r.rows.forEach(x=>{const tr=document.createElement('tr');[x[0],money(x[1]),money(x[2])].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i)td.className='n';tr.appendChild(td)});tb.appendChild(tr)});
+ const addRow=(cells,cls)=>{const tr=document.createElement('tr');if(cls)tr.className=cls;cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i)td.className='n';tr.appendChild(td)});tb.appendChild(tr)};
+ [['eq','Equipo instalado'],['mo','Mano de obra'],['mat','Materiales y piezas']].forEach(([c,n])=>{const rs=r.rows.filter(x=>x[3]===c);if(!rs.length)return;addRow([n,money(r.cat[c][0]),money(r.cat[c][1])],'gh');rs.forEach(x=>addRow(['   '+x[0],money(x[1]),money(x[2])]))});
+ addRow(['Total',money(r.lo),money(r.hi)],'gt');
  const p=prompt(r);$('#prompt').value=p;const q=encodeURIComponent(p);
  document.querySelectorAll('[data-ai]').forEach(a=>{a.href=AIS[+a.dataset.ai].u(q)});
  bars(r);save();
@@ -447,8 +471,14 @@ function bars(r){
  $('#hdrSub').textContent=`total estimado · rango ${money(r.lo)} – ${money(r.hi)}`;
  $('#finalTx').textContent=mids.length>1?`Promedio del punto medio de ${mids.length} fuentes (referencia + ${mids.length-1} buscador${mids.length>2?'es':''} de IA). Diferencia entre fuentes: ${money(sp)}.`:'Solo con la referencia por ahora. Anota o pega lo que diga cada IA para afinar el valor.';
  $('#finalRows').innerHTML=mids.map(x=>`<i>${esc(x[0])}: ${money(x[1])}</i>`).join('');
+ const avg=k=>{const v=AIS.map(a=>st.cmp[a.n]&&st.cmp[a.n][k]).filter(z=>Array.isArray(z)&&z[1]>0).map(z=>(z[0]+z[1])/2);return v.length?[v.reduce((a,b)=>a+b,0)/v.length,v.length]:null};
+ const L=avg('lab'),M=avg('mat'),r50=x=>money(Math.round(x/50)*50),mid=c=>(r.cat[c][0]+r.cat[c][1])/2;
+ const refMat=mid('mat')+mid('eq');
+ $('#finalSplit').innerHTML=[['Mano de obra',L?r50(L[0]):r50(mid('mo')),L?`promedio de ${L[1]} IA · referencia ${r50(mid('mo'))}`:'referencia'],['Materiales y piezas'+(r.cat.eq[1]>0?' (con equipo)':''),M?r50(M[0]):r50(refMat),M?`promedio de ${M[1]} IA · referencia ${r50(refMat)}`:'referencia']].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b><span>${x[2]}</span></div>`).join('');
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function extractLine(t,re){const m=new RegExp('(?:'+re+')\\s*:?\\s*\\$?\\s?([\\d,]+(?:\\.\\d+)?)\\s*(?:-|–|—|a|to)\\s*\\$?\\s?([\\d,]+(?:\\.\\d+)?)','i').exec(t);if(!m)return null;const a=+m[1].replace(/,/g,''),b=+m[2].replace(/,/g,'');return a>0&&b>=a?[Math.round(a),Math.round(b)]:null}
+function splitOf(t){return {lab:extractLine(t,'MANO DE OBRA|LABOR'),mat:extractLine(t,'MATERIALES|MATERIALS')}}
 function extract(t){
  const tl=/TOTAL:\s*\$?\s?([\d,]+(?:\.\d+)?)\s*(?:-|–|—|a|to)\s*\$?\s?([\d,]+(?:\.\d+)?)/i.exec(t);
  if(tl){const a=+tl[1].replace(/,/g,''),b=+tl[2].replace(/,/g,'');if(a>0&&b>=a)return [a,b]}
@@ -463,7 +493,8 @@ function extract(t){
 
 // events
 $('#eqList').addEventListener('click',ev=>{const b=ev.target.closest('.eq');if(!b)return;st.eq=b.dataset.id;if(['vrf','rtu','split_c'].includes(st.eq)&&+st.tons<5){st.tons=10;$('#tons').value=10}render()});
-$('#jobSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;st.job=b.dataset.id;if(st.job==='duct'){st.parts.dclean={on:true,q:st.parts.dclean&&st.parts.dclean.q||1};$('#p-dclean').checked=true;$('[data-q="dclean"]').value=st.parts.dclean.q;st.hrs=0;$('#hrs').value=0}else if(st.job==='inst'||st.job==='repl'){st.hrs=0;$('#hrs').value=0}else if(+st.hrs===0){st.hrs=1;$('#hrs').value=1}render();if(st.job==='rep')$('#repBox').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#jobSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const prevJob=st.job;st.job=b.dataset.id;if(prevJob==='duct'&&st.job!=='duct'&&st.autoDuct){st.autoDuct=false;st.parts.dclean=Object.assign({},st.parts.dclean||{},{on:false});$('#p-dclean').checked=false}
+ if(st.job==='duct'){if(!(st.parts.dclean&&st.parts.dclean.on)&&!(st.parts.dsqft&&st.parts.dsqft.on))st.autoDuct=true;st.parts.dclean={on:!(st.parts.dsqft&&st.parts.dsqft.on),q:st.parts.dclean&&st.parts.dclean.q||1};$('#p-dclean').checked=true;$('[data-q="dclean"]').value=st.parts.dclean.q;st.hrs=0;$('#hrs').value=0}else if(st.job==='inst'||st.job==='repl'){st.hrs=0;$('#hrs').value=0}else if(+st.hrs===0){st.hrs=1;$('#hrs').value=1}render();if(st.job==='rep')$('#repBox').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#regSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){st.reg=b.dataset.id;render()}});
 $('#langSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){st.lang=b.dataset.id;render()}});
 ['tons','city','brand','seer','rLo','rHi','hrs','techs','scLo','scHi','qty','espN','espLo','espHi'].forEach(k=>$('#'+k).addEventListener('input',e=>{st[k]=e.target.value;render()}));
@@ -485,12 +516,14 @@ $('#npSave').addEventListener('click',()=>{
 });
 $('#repList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del;st.cparts=st.cparts.filter(c=>c.id!==id);const k=PARTS.findIndex(x=>x[0]===id);if(k>=0)PARTS.splice(k,1);delete st.parts[id];buildLists();render();return}});
 $('#repList').addEventListener('click',e=>{const b=e.target.closest('[data-rc]');if(b)setPart(b.dataset.rc,{cx:b.dataset.v,on:true})});
-$('#cmp').addEventListener('input',e=>{const i=e.target;if(!i.dataset.c)return;(st.cmp[i.dataset.c]=st.cmp[i.dataset.c]||{})[i.dataset.k]=i.value;bars(calc());save()});
+$('#cmp').addEventListener('input',e=>{const i=e.target;if(!i.dataset.c)return;const c=(st.cmp[i.dataset.c]=st.cmp[i.dataset.c]||{});
+ if(i.dataset.k==='lab'||i.dataset.k==='mat'){const n=(i.value.match(/[\d,.]+/g)||[]).map(x=>+x.replace(/,/g,'')).filter(x=>x>0);c[i.dataset.k]=n.length?[Math.round(n[0]),Math.round(n[1]??n[0])]:null}else c[i.dataset.k]=i.value;
+ bars(calc());save()});
 $('#pasteAi').innerHTML=AIS.map(a=>`<option>${a.n}</option>`).join('');
 $('#pasteGo').addEventListener('click',()=>{const ai=$('#pasteAi').value,x=extract($('#pasteTx').value);
  if(!x){$('#pasteMsg').textContent='No encontré precios en ese texto.';return}
- st.cmp[ai]=Object.assign(st.cmp[ai]||{},{lo:Math.round(x[0]),hi:Math.round(x[1])});
- document.querySelectorAll(`#cmp input[data-c="${ai}"]`).forEach(i=>{if(i.dataset.k!=='note')i.value=st.cmp[ai][i.dataset.k]});
+ st.cmp[ai]=Object.assign(st.cmp[ai]||{},{lo:Math.round(x[0]),hi:Math.round(x[1])},splitOf($('#pasteTx').value));
+ fillCmp();
  $('#pasteMsg').textContent=`${ai}: ${money(x[0])} – ${money(x[1])}. Revisa y corrige si hace falta.`;$('#pasteTx').value='';bars(calc());save()});
 const W={url:'',pin:''};try{Object.assign(W,JSON.parse(localStorage.getItem('hvacfl-worker')||'{}'))}catch(e){}
 $('#wUrl').value=W.url;$('#wPin').value=W.pin;
@@ -525,13 +558,15 @@ async function runAll(){
   const box=document.createElement('div');box.className='ans'+(x.ok?'':' err');box.id='ans-'+x.ai;
   const h=document.createElement('b');box.appendChild(h);
   if(x.ok){
-   const v=extract(x.text||'');
-   if(v){st.cmp[x.ai]=Object.assign(st.cmp[x.ai]||{},{lo:Math.round(v[0]),hi:Math.round(v[1]),note:'Automático'});n++;
-    document.querySelectorAll(`#cmp input[data-c="${x.ai}"]`).forEach(i=>{i.value=st.cmp[x.ai][i.dataset.k]??''})}
+   const v=extract(x.text||''),sp=splitOf(x.text||'');
+   if(v){st.cmp[x.ai]=Object.assign(st.cmp[x.ai]||{},{lo:Math.round(v[0]),hi:Math.round(v[1]),note:'Automático'},sp);n++;
+    fillCmp()}
    ok++;h.textContent=`${x.ai}: `+(v?`${money(v[0])} – ${money(v[1])}`:'sin precio claro');
+   const spl=[sp.lab?`Mano de obra ${money(sp.lab[0])} – ${money(sp.lab[1])}`:'',sp.mat?`Materiales ${money(sp.mat[0])} – ${money(sp.mat[1])}`:''].filter(Boolean).join(' · ');
+   if(spl){const pp=document.createElement('p');pp.className='note';pp.style.margin='4px 0 0';pp.textContent=spl;box.appendChild(pp)}
    const det=document.createElement('details'),sm=document.createElement('summary'),pre=document.createElement('pre');
    sm.textContent='Ver respuesta completa';pre.textContent=x.text||'';det.append(sm,pre);box.appendChild(det);
-   setLive(x.ai,'ok',`Listo en ${sec} s · `+(v?`${money(v[0])} – ${money(v[1])}`:'sin precio claro'),100,true);
+   setLive(x.ai,'ok',`Listo en ${sec} s · Total `+(v?`${money(v[0])} – ${money(v[1])}`:'sin precio claro')+(sp.lab?` · M.O. ${money(sp.lab[0])}–${money(sp.lab[1])}`:'')+(sp.mat?` · Mat. ${money(sp.mat[0])}–${money(sp.mat[1])}`:''),100,true);
   }else{h.textContent=`${x.ai}: no respondió`;const p=document.createElement('p');p.className='note';p.textContent=x.error||'';box.appendChild(p);
    setLive(x.ai,'err',`Error a los ${sec} s: `+String(x.error||'').slice(0,90),100,true)}
   out.appendChild(box);bars(calc());save();count();
