@@ -125,16 +125,29 @@ section.view.on{display:block}
 <style>
 .ref{background:var(--card);border-radius:14px;padding:14px 16px;margin-top:18px}
 .ref ul{margin:6px 0 0;padding-left:18px}
+.hm button{flex:1 1 200px}
+.hbox{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:10px}
+.hbox ul{margin:6px 0 0;padding-left:18px}.hbox .ht{font-weight:700;color:var(--tl);margin-top:8px}
+.manbox{margin:12px 0 4px;border:2px solid var(--tl);border-radius:14px;overflow:hidden}
+.manbox summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;padding:12px 16px;background:var(--tl);color:#fff;font-weight:700;min-height:48px}
+.manbox summary::-webkit-details-marker{display:none}.manbox summary::after{content:'▾';font-size:14px}.manbox[open] summary::after{content:'▴'}
+.manbox summary b{font-family:"Libre Caslon Text",serif;font-weight:400;font-size:20px;margin-left:auto}
+.manbody{padding:8px 16px 14px}.manbody table{margin-top:4px}
 .chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600}
 .chk input{width:24px;height:24px;min-height:0}
 </style>
 <section class="view" id="v-mano">
   <h2>Mano de obra</h2>
-  <p class="note">Si el trabajo es instalación o reemplazo, la mano de obra principal ya va dentro del precio del equipo; aquí suma solo la visita y las horas extra.</p>
+  <p class="note">Mano de obra = horas × tarifa. En instalación o reemplazo, la mano de obra del equipo ya va dentro de su precio.</p>
   <div class="grid2">
     <div><label for="rLo">Tarifa por hora cobrada al cliente — mínimo ($)</label><input id="rLo" type="number" value="75"></div>
     <div><label for="rHi">Tarifa por hora — máximo ($)</label><input id="rHi" type="number" value="150"></div>
-    <div><label for="hrs">Horas de trabajo adicionales</label><input id="hrs" type="number" min="0" step="0.5" value="1"></div>
+  </div>
+  <label>Cantidad de horas</label>
+  <div class="seg hm" id="hmSeg"><button type="button" data-id="auto">Cantidad de horas automático</button><button type="button" data-id="man">Cantidad de horas manual</button></div>
+  <div id="hAuto" class="hbox"></div>
+  <div id="hMan" class="hbox"><label for="hrs" style="margin-top:0">Horas de trabajo (total en sitio)</label><input id="hrs" type="number" min="0" step="0.5" value="1"><p class="note" style="margin:6px 0 0">Se multiplica por la tarifa y por los técnicos en sitio.</p></div>
+  <div class="grid2">
     <div><label for="techs">Técnicos en sitio</label><input id="techs" type="number" min="1" value="1"></div>
     <div><label for="scLo">Visita / diagnóstico — mínimo ($)</label><input id="scLo" type="number" value="75"></div>
     <div><label for="scHi">Visita / diagnóstico — máximo ($)</label><input id="scHi" type="number" value="200"></div>
@@ -213,6 +226,7 @@ h3{font-size:18px;margin:30px 0 4px}
 <section class="view" id="v-res">
   <h2 id="resTitle">Resultados</h2>
   <p class="note" id="resSub"></p>
+  <details class="manbox" id="manBox"><summary><span>Resultados del cálculo manual</span><b id="manTot">—</b></summary><div class="manbody" id="manBody"></div></details>
   <div id="live" class="live" hidden>
     <div class="livehd"><h3 style="margin:0">Buscadores en tiempo real</h3><span id="liveCount"></span></div>
     <div id="liveRows"></div>
@@ -329,6 +343,19 @@ const PARTS=[
 ];
 
 const CX={f:['Fácil',0.85],n:['Normal',1],d:['Difícil',1.35]};
+// Horas típicas de trabajo por pieza (complejidad normal). Estimación de la app.
+const HR={cap:.5,cont:.75,board:1.5,tstat:1,cfm:1.5,bfm:2,comp:6,evap:5,cond:5,txv:3,leak:3,r410:0,r454:0,drain:1,cpump:1,tune:1.5,cdiag:1,defrost:2,efm:1.5,ccomp:6,gasket:.75,dclean:4,dsqft:.0025,mold:.5,permit:0,elec:3,duct:16,crane:0};
+const CXH={f:.8,n:1,d:1.5};
+const EQH={ac:8,hp:8,pkg:6,mini:5,multi:12,vrf:[6],rtu:[2],split_c:[3],geo:40,reach:2,rfrz:2,wic:24,wif:32,ice:4,esp:8};
+const r5=x=>Math.round(x*2)/2;
+function pieceH(p,s){if(p[4]==='lb')return 0;const base=HR[p[0]]??1;return base*Math.max(0,+s.q||0)*(CXH[s.cx||'n']||1)}
+function autoHours(){
+ const items=[];let h=0;
+ PARTS.forEach(p=>{const s=st.parts[p[0]];if(s&&s.on){const x=pieceH(p,s);if(x>0){items.push([p[1]+(p[4]==='pie²'?` (${s.q} pie²)`:` × ${s.q}`)+(s.cx&&s.cx!=='n'?` (${CX[s.cx][0]})`:''),r5(x)]);h+=x}}});
+ let eqh=0;const e=EQ.find(x=>x.id===st.eq);
+ if(st.job==='inst'||st.job==='repl'){const v=EQH[e.id];const t=Math.max(.5,+st.tons||3);eqh=Array.isArray(v)?v[0]*t:(v||8)+(e.sc&&t>3?(t-3):0);eqh*=Math.max(1,Math.round(+st.qty||1))}
+ return {h:r5(h),items,eqh:r5(eqh)};
+}
 const REPG=['Piezas agregadas','Eléctrico','Motores y compresor','Serpentines y válvulas','Refrigerante','Drenaje y mantenimiento','Refrigeración comercial'];
 const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AIS=[
@@ -339,7 +366,7 @@ const AIS=[
 ];
 
 const KEY='hvacfl-v1';
-let st={qty:1,espN:'',espLo:'',espHi:'',eq:'ac',job:'repl',reg:'C',tons:3,city:'',brand:'',seer:'',rLo:75,rHi:150,hrs:1,techs:1,scLo:75,scHi:200,after:false,parts:{},cparts:[],lang:'es',cmp:{}};
+let st={qty:1,espN:'',espLo:'',espHi:'',eq:'ac',job:'repl',reg:'C',tons:3,city:'',brand:'',seer:'',rLo:75,rHi:150,hrs:1,techs:1,scLo:75,scHi:200,after:false,parts:{},cparts:[],lang:'es',cmp:{},hmode:'auto'};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 if(!Array.isArray(st.cparts))st.cparts=[];
@@ -379,7 +406,8 @@ function fillCmp(){document.querySelectorAll('#cmp input').forEach(i=>{if(docume
 fillCmp();
 
 const eqName=e=>e.custom&&st.espN?st.espN:e.n;
-function calc(){
+function calc(mode){
+ mode=mode||st.hmode||'auto';
  const e=EQ.find(x=>x.id===st.eq),rows=[];let lo=0,hi=0;
  const t=Math.max(0.5,+st.tons||3);
  if(st.job==='inst'||st.job==='repl'){
@@ -388,13 +416,15 @@ function calc(){
   const q=Math.max(1,Math.round(+st.qty||1));a*=q;b*=q;
   rows.push([eqName(e)+(q>1?` × ${q}`:'')+(e.per?` (${t} t × ${money(e.r[0][0])}–${money(e.r[0][1])}/t)`:e.sc?` (${t} t)`:''),a,b,'eq']);lo+=a;hi+=b;
  }
- const tech=Math.max(1,+st.techs||1),h=Math.max(0,+st.hrs||0);
+ const tech=Math.max(1,+st.techs||1),RL=+st.rLo||0,RH=+st.rHi||0,AH=autoHours();
  rows.push(['Visita / diagnóstico',+st.scLo||0,+st.scHi||0,'mo']);lo+=+st.scLo||0;hi+=+st.scHi||0;
- if(h>0){const a=h*tech*(+st.rLo||0),b=h*tech*(+st.rHi||0);rows.push([`Mano de obra adicional (${h} h × ${tech} téc.)`,a,b,'mo']);lo+=a;hi+=b}
+ let H=0;
+ if(mode==='auto'){H=AH.h;if(H>0){const a=H*RL,b=H*RH;rows.push([`Mano de obra de piezas (${H} h estimadas)`,a,b,'mo']);lo+=a;hi+=b}}
+ else{const h=Math.max(0,+st.hrs||0);H=h*tech;if(h>0){const a=H*RL,b=H*RH;rows.push([`Mano de obra (${h} h × ${tech} téc.)`,a,b,'mo']);lo+=a;hi+=b}}
  if(st.after){rows.push(['Recargo fuera de horario',50,150,'mo']);lo+=50;hi+=150}
- PARTS.forEach(p=>{const s=st.parts[p[0]];if(s&&s.on){const q=Math.max(0,+s.q||0);if(!q)return;const c=p[4]!=='lb'&&s.cx&&CX[s.cx]&&s.cx!=='n'?CX[s.cx]:null,f=c?c[1]:1;const a=p[2]*q*f,b=p[3]*q*f;rows.push([`${p[1]} × ${q} ${p[4]}`+(c?` (${c[0]})`:''),a,b,'mat']);lo+=a;hi+=b}});
+ PARTS.forEach(p=>{const s=st.parts[p[0]];if(s&&s.on){const q=Math.max(0,+s.q||0);if(!q)return;const c=p[4]!=='lb'&&s.cx&&CX[s.cx]&&s.cx!=='n'?CX[s.cx]:null,f=c?c[1]:1;const ia=p[2]*q*f,ib=p[3]*q*f,ph=pieceH(p,s);const a=Math.max(ia*.25,ia-ph*RL),b=Math.max(ib*.25,ib-ph*RH);rows.push([`${p[1]} × ${q} ${p[4]}`+(c?` (${c[0]})`:''),a,b,'mat']);lo+=a;hi+=b}});
  const cat={eq:[0,0],mo:[0,0],mat:[0,0]};rows.forEach(x=>{cat[x[3]][0]+=x[1];cat[x[3]][1]+=x[2]});
- return {e,rows,lo,hi,cat};
+ return {e,rows,lo,hi,cat,mode,H,AH};
 }
 
 function prompt(r){
@@ -430,6 +460,22 @@ function syncRep(){
  $('#repTot').textContent=t[1]?`${money(t[0])} – ${money(t[1])}`:'$0';
 }
 function setPart(id,ch){st.parts[id]=Object.assign({on:false,q:$(`[data-q="${id}"]`).value},st.parts[id]||{},ch);$('#p-'+id).checked=!!st.parts[id].on;$(`[data-q="${id}"]`).value=st.parts[id].q;render()}
+function renderHours(r){
+ document.querySelectorAll('#hmSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===(st.hmode||'auto')));
+ $('#hAuto').hidden=(st.hmode||'auto')!=='auto';$('#hMan').hidden=(st.hmode||'auto')!=='man';
+ const A=r.AH,RL=+st.rLo||0,RH=+st.rHi||0;
+ $('#hAuto').innerHTML=(A.items.length?`<b>Horas estimadas por pieza</b><ul>${A.items.map(x=>`<li>${escH(x[0])}: ${x[1]} h</li>`).join('')}</ul><div class="ht">Total: ${A.h} h → ${money(A.h*RL)} – ${money(A.h*RH)}</div>`:'<p class="note" style="margin:0">Marca piezas en Tipo de equipo → Reparación (o en Materiales y piezas) para calcular las horas.</p>')
+  +(A.eqh?`<p class="note" style="margin:8px 0 0">Instalación del equipo: unas ${A.eqh} h, ya incluidas en el precio del equipo.</p>`:'')
+  +`<p class="note" style="margin:8px 0 0">Horas típicas por pieza × complejidad (Fácil ×0.8, Normal ×1, Difícil ×1.5). Es una estimación de la app.</p>`;
+ const m=calc('man'),h=Math.max(0,+st.hrs||0),tech=Math.max(1,+st.techs||1);
+ const rg=(a,b)=>`${money(a)} – ${money(b)}`;
+ $('#manTot').textContent=h>0?rg(m.lo,m.hi):'Faltan las horas';
+ const rows=[['Horas manuales',`${h} h × ${tech} téc. = ${m.H} h`],['Tarifa por hora',rg(RL,RH)],['Mano de obra',rg(m.cat.mo[0],m.cat.mo[1])],['Materiales y piezas',rg(m.cat.mat[0],m.cat.mat[1])]];
+ if(m.cat.eq[1]>0)rows.push(['Equipo instalado',rg(m.cat.eq[0],m.cat.eq[1])]);
+ rows.push(['Total',rg(m.lo,m.hi)]);
+ $('#manBody').innerHTML=(h>0?'':'<p class="note">Escribe las horas en Mano de obra → Cantidad de horas manual.</p>')+`<table><tbody>${rows.map((x,i)=>`<tr${i===rows.length-1?' class="gt"':''}><td>${x[0]}</td><td class="n">${x[1]}</td></tr>`).join('')}</tbody></table>`
+  +`<p class="note" style="margin:8px 0 0">Con horas automáticas (${r.AH.h} h): ${rg(calc('auto').lo,calc('auto').hi)}.</p>`;
+}
 function render(){
  document.querySelectorAll('.eq').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===st.eq));
  $('#espBox').classList.toggle('on',st.eq==='esp');
@@ -438,14 +484,15 @@ function render(){
  document.querySelectorAll('#regSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===st.reg));
  document.querySelectorAll('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===st.lang));
  const r=calc();
+ renderHours(r);
  $('#hdrTotal').textContent=`${money(r.lo)} – ${money(r.hi)}`;
  $('#hdrSub').textContent=`${eqName(r.e)} · ${JOBS.find(j=>j[0]===st.job)[1]} · ${r.e.u?'':st.tons+' t'}`;
  $('#resTitle').textContent=`${eqName(r.e)}: ${money(r.lo)} a ${money(r.hi)}`;
- $('#resSub').textContent=`${JOBS.find(j=>j[0]===st.job)[1]} en ${st.city||REG.find(j=>j[0]===st.reg)[1]}, Florida. Referencia de guías de costos 2026.`;
+ $('#resSub').textContent=`${JOBS.find(j=>j[0]===st.job)[1]} en ${st.city||REG.find(j=>j[0]===st.reg)[1]}, Florida · horas ${(st.hmode||'auto')==='auto'?'automáticas':'manuales'}. Referencia de guías de costos 2026.`;
  const rg=(a,b)=>`${money(a)} – ${money(b)}`;
- const K=[['tot','Total',[r.lo,r.hi],''],['mo','Mano de obra',r.cat.mo,'Visita, horas y recargos'],['mat','Materiales y piezas',r.cat.mat,'Piezas con su instalación'],['eq','Equipo instalado',r.cat.eq,'Equipo + instalación']].filter(k=>k[0]==='tot'||k[2][1]>0);
+ const K=[['tot','Total',[r.lo,r.hi],''],['mo','Mano de obra',r.cat.mo,'Visita, horas y recargos'],['mat','Materiales y piezas',r.cat.mat,'Material de las piezas'],['eq','Equipo instalado',r.cat.eq,'Equipo + instalación']].filter(k=>k[0]==='tot'||k[2][1]>0);
  $('#kpis').innerHTML=K.map(k=>`<div class="${k[0]==='tot'?'tot':''}"><span>${k[1]}</span><b>${rg(k[2][0],k[2][1])}</b>${k[3]?`<small>${k[3]}</small>`:''}</div>`).join('');
- $('#kpiNote').textContent=r.cat.mat[1]>0?'Las piezas usan precio instalado (pieza + su mano de obra), como lo publican las guías de costos. Las horas extra y la visita van en Mano de obra.':'';
+ $('#kpiNote').textContent=(r.mode==='auto'?`Horas automáticas: ${r.H} h. `:`Horas manuales: ${r.H} h. `)+(r.cat.mat[1]>0?'Materiales = precio instalado de cada pieza menos su mano de obra estimada (horas típicas × tarifa), para no cobrarla dos veces.':'');
  const tb=$('#brk tbody');tb.textContent='';
  const addRow=(cells,cls)=>{const tr=document.createElement('tr');if(cls)tr.className=cls;cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i)td.className='n';tr.appendChild(td)});tb.appendChild(tr)};
  [['eq','Equipo instalado'],['mo','Mano de obra'],['mat','Materiales y piezas']].forEach(([c,n])=>{const rs=r.rows.filter(x=>x[3]===c);if(!rs.length)return;addRow([n,money(r.cat[c][0]),money(r.cat[c][1])],'gh');rs.forEach(x=>addRow(['   '+x[0],money(x[1]),money(x[2])]))});
@@ -498,6 +545,7 @@ $('#jobSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');i
 $('#regSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){st.reg=b.dataset.id;render()}});
 $('#langSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){st.lang=b.dataset.id;render()}});
 ['tons','city','brand','seer','rLo','rHi','hrs','techs','scLo','scHi','qty','espN','espLo','espHi'].forEach(k=>$('#'+k).addEventListener('input',e=>{st[k]=e.target.value;render()}));
+$('#hmSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.hmode=b.dataset.id;render()});
 $('#after').addEventListener('change',e=>{st.after=e.target.checked;render()});
 $('#partList').addEventListener('input',e=>{const id=e.target.dataset.p||e.target.dataset.q;if(!id)return;st.parts[id]=Object.assign({},st.parts[id]||{},{on:$('#p-'+id).checked,q:$(`[data-q="${id}"]`).value});render()});
 $('#repList').addEventListener('input',e=>{const t=e.target;if(t.dataset.rp)setPart(t.dataset.rp,{on:t.checked});else if(t.dataset.rq)setPart(t.dataset.rq,{q:t.value,on:true})});
